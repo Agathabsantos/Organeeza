@@ -1,0 +1,72 @@
+//
+//  Coordinator.swift
+//  Organeeza
+//
+//  Created by Agatha Barbosa Marinho dos Santos on 28/11/26.
+//
+
+import SwiftUI
+
+/// Centraliza a navegação de um fluxo
+///
+/// As telas não sabem para onde vão: eles pedem ao coordinator, que empilha a tela ou abre a sheet certa
+
+@Observable
+final class Coordinator {
+    /// Pilha de telas da "NavigationStack"
+    var path = NavigationPath()
+    
+    /// Sheet aberta no momento
+    var sheet: Sheet?
+    
+    // MARK: - Navegação
+    /// Abre uma nova tela por cima da atual
+    func push(_ route: Route) {
+        path.append(route)
+    }
+    
+    /// Volta uma tela
+    func pop(){
+        path.removeLast()
+    }
+    
+    /// Volta direto para a primeira tela
+    func popToRoot() {
+        path = NavigationPath()
+    }
+    
+    // MARK: - Sheets
+    /// Abre uma sheet
+    func present(_ sheet: Sheet) {
+        self.sheet = sheet
+    }
+    
+    /// Fecha sheet aberta
+    func dismissSheet() {
+        sheet = nil
+    }
+    
+    // MARK: - Construção das telas
+
+    /// Devolve a tela de cada rota
+    @ViewBuilder
+    func view(for route: Route) -> some View {
+        switch route {
+        case .objectiveDetail(let objective):
+            ObjectiveDetailView(objective: objective)
+        }
+    }
+    
+    /// Devolve a tela de cada sheet
+    @ViewBuilder
+    func view(for sheet: Sheet) -> some View {
+        switch sheet {
+        case .availableTime:      Text("Tempo disponível")
+        case .newObjective:       ObjectiveFormView()
+        case .editObjective(let objective):  ObjectiveFormView(objective: objective)
+        case .manualTime:         Text("Tempo manual")
+        case .editProfile:        Text("Editar perfil")
+        }
+    }
+    
+}
