@@ -21,7 +21,7 @@ final class User {
     ///   - name: O nome do estudante.
     ///   - studyDayCount: A quantidade de dias em que pretende estudar.
     ///   - availableMinutesPerDay: O tempo disponível em cada dia, em minutos,
-    ///     para dividir entre todos os objetivos de estudo.
+    ///     para dividir entre todos os temas de estudo.
     init(name: String, studyDayCount: Int, availableMinutesPerDay: Int) {
         self.name = name
         self.studyDayCount = studyDayCount

@@ -52,8 +52,8 @@ final class Coordinator {
     @ViewBuilder
     func view(for route: Route) -> some View {
         switch route {
-        case .objectiveDetail(let objective):
-            ObjectiveDetailView(objective: objective)
+        case .themeDetail(let theme):
+            ThemeDetailView(theme: theme)
         }
     }
     
@@ -62,8 +62,8 @@ final class Coordinator {
     func view(for sheet: Sheet) -> some View {
         switch sheet {
         case .availableTime:      Text("Tempo disponível")
-        case .newObjective:       ObjectiveFormView()
-        case .editObjective(let objective):  ObjectiveFormView(objective: objective)
+        case .newTheme:       ThemeFormView()
+        case .editTheme(let theme):  ThemeFormView(theme: theme)
         case .manualTime:         Text("Tempo manual")
         case .editProfile:        Text("Editar perfil")
         }

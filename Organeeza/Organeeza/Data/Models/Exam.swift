@@ -9,9 +9,9 @@ import SwiftData
 import Foundation
 
 
-/// Uma avaliação prevista para um objetivo de estudo.
+/// Uma avaliação prevista para um tema de estudo.
 ///
-/// Um ``Objective`` pode reunir várias avaliações, como a P1 e a P2
+/// Um ``Theme`` pode reunir várias avaliações, como a P1 e a P2
 /// de Matemática Discreta.
 @Model
 final class Exam {

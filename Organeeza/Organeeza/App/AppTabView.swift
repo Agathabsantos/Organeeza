@@ -10,8 +10,8 @@ import SwiftUI
 struct AppTabView: View {
     var body: some View {
         TabView {
-            Tab("Objetivos", systemImage: "target"){
-                ObjectivesCoordinatorView()
+            Tab("Temas", systemImage: "target"){
+                ThemeCoordinatorView()
             }
             Tab("Meu ritmo", systemImage: "waveform.path.ecg"){
                 MyRhythmView()
