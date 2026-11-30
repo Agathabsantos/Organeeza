@@ -82,4 +82,14 @@ struct ObjectiveRepository {
     func save() throws {
         try context.save()
     }
+    
+    /// Deleta do contexto um objetivo
+    ///
+    /// - Parameter objective: O objetivo de estudo que será apagado.
+    /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
+    ///  > Attention: Deletar um objetivo deleta as avaliações vinculadas a ele, pois estão configuradas como uma relação de cascata
+    func delete(objective: Objective) throws {
+        context.delete(objective)
+        try save()
+    }
 }
