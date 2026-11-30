@@ -9,7 +9,7 @@ import SwiftUI
 
 /// Registro manual de tempo de estudo
 struct ManualTimeView: View {
-    let objective: Objective
+    let theme: Theme
 
     var body: some View {
         Text("Tempo manual")

@@ -13,7 +13,7 @@ struct OrganeezaApp: App {
     let container: ModelContainer
     
     init() {
-        let schema = Schema([User.self, Objective.self, Exam.self])
+        let schema = Schema([User.self, Theme.self, Exam.self])
         
         do {
             container = try ModelContainer(for: schema)
