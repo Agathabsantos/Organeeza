@@ -24,7 +24,7 @@ struct OrganeezaApp: App {
      
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppTabView()
         }
         .modelContainer(container)
     }
