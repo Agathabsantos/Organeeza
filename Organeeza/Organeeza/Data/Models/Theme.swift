@@ -7,6 +7,10 @@
 
 import SwiftData
 
+enum ThemeError: Error {
+    case invalidTitle
+}
+
 /// Uma matéria ou tarefa para a qual o estudante deseja se preparar.
 ///
 /// O estudante pode cadastrar um tema sem avaliações e adicionar
@@ -37,6 +41,7 @@ final class Theme {
     ///  - colorKey: Nome da cor escolhida pelo usuário para o tema
     ///  - exams: Lista de avaliações, caso o usuário não tenha avaliações a lista fica vazia. []
     init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = []) {
+        
         self.title = title
         self.helpLevel = helpLevel
         self.colorKey = colorKey
