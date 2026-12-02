@@ -23,14 +23,15 @@ struct ThemeRepositoryTests {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         self.container = container
         self.repository = ThemeRepository(context: ModelContext(container))
+        self.themeWithoutExam = try Theme(title: "Calculo", helpLevel: 3, colorKey: "LightGreen")
         
-        let p1 = Exam(title: "P1", date: Date())
+        let p1 = try Exam(title: "P1", date: Date())
         self.exam = p1
-        self.themeWithExam = Theme(title: "Fisica", helpLevel: 5, colorKey: "Red", exams: [p1])
+        self.themeWithExam = try Theme(title: "Fisica", helpLevel: 5, colorKey: "Red", exams: [p1])
         }
     
     let exam: Exam
-    let themeWithoutExam = Theme(title: "Calculo", helpLevel: 3, colorKey: "LightGreen")
+    let themeWithoutExam: Theme
     let themeWithExam: Theme
     
     @Test func addPersistentTheme() throws {
@@ -79,8 +80,8 @@ struct ThemeRepositoryTests {
     }
     
     @Test func removeExamFromTheme() throws {
-        let p2 = Exam(title: "P2", date: Date())
-        let theme = Theme(title: "Estatistica", helpLevel: 2, colorKey: "red", exams: [p2])
+        let p2 = try Exam(title: "P2", date: Date())
+        let theme = try Theme(title: "Estatistica", helpLevel: 2, colorKey: "red", exams: [p2])
         try repository.add(theme)
         #expect(theme.hasExam == true)
         

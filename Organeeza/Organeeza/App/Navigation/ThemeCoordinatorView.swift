@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Raiz da aba Temas: conecta a NavigationStack ao Coordinator
 struct ThemeCoordinatorView: View {
     @State private var coordinator = Coordinator()
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
@@ -19,7 +21,8 @@ struct ThemeCoordinatorView: View {
                 }
         }
         .sheet(item: $coordinator.sheet) { sheet in
-            coordinator.view(for: sheet)
+            let repository = ThemeRepository(context: modelContext)
+            coordinator.view(for: sheet, repository: repository)
         }
         .environment(coordinator)
     }

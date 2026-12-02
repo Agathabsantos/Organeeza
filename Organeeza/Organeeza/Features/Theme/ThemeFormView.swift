@@ -6,23 +6,19 @@
 //
 
 import SwiftUI
+import SwiftData
 
-/// Formulário de tema, usado para criar ou editar
-///
-/// - Se `theme` for `nil`, cria um tema novo
-/// - Se receber um tema, edita esse tema
-
+/// Formulário de criação ou edição de um tema.
 struct ThemeFormView: View {
-    var theme: Theme?
-
-    /// Indica se a tela está no modo de edição.
-    private var isEditing: Bool { theme != nil }
+    @State var formViewModel: ThemeFormViewModel
 
     var body: some View {
-        Text(isEditing ? "Editar Tema" : "Novo Tema")
+        Text(formViewModel.isEditing ? "Editar Tema" : "Novo Tema")
     }
 }
 
-#Preview("Novo") {
-    ThemeFormView()
+#Preview {
+    let container = try! ModelContainer(for: Theme.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let repository = ThemeRepository(context: container.mainContext)
+    return ThemeFormView(formViewModel: ThemeFormViewModel(repository: repository))
 }

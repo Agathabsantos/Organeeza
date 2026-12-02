@@ -8,7 +8,6 @@
 import SwiftData
 import Foundation
 
-
 /// Uma avaliação prevista para um tema de estudo.
 ///
 /// Um ``Theme`` pode reunir várias avaliações, como a P1 e a P2

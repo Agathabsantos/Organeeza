@@ -48,24 +48,36 @@ final class Coordinator {
     
     // MARK: - Construção das telas
 
-    /// Devolve a tela de cada rota
+    /// Devolve a tela de cada sheet
+    @ViewBuilder
+    func view(for sheet: Sheet, repository: ThemeRepository) -> some View {
+        switch sheet {
+        case .newTheme:
+            let viewModel = ThemeFormViewModel(repository: repository)
+            ThemeFormView(formViewModel: viewModel)
+
+        case .editTheme(let theme):
+            let viewModel = ThemeFormViewModel(repository: repository, theme: theme)
+            ThemeFormView(formViewModel: viewModel)
+
+        case .availableTime:
+            Text("Tempo disponível")
+
+        case .manualTime:
+            Text("Tempo manual")
+
+        case .editProfile:
+            Text("Editar perfil")
+        }
+    }
+    
+    
+    /// Devolve a tela de cada rota.
     @ViewBuilder
     func view(for route: Route) -> some View {
         switch route {
         case .themeDetail(let theme):
             ThemeDetailView(theme: theme)
-        }
-    }
-    
-    /// Devolve a tela de cada sheet
-    @ViewBuilder
-    func view(for sheet: Sheet) -> some View {
-        switch sheet {
-        case .availableTime:      Text("Tempo disponível")
-        case .newTheme:       ThemeFormView()
-        case .editTheme(let theme):  ThemeFormView(theme: theme)
-        case .manualTime:         Text("Tempo manual")
-        case .editProfile:        Text("Editar perfil")
         }
     }
     
