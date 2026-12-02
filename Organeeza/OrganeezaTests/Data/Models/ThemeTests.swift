@@ -47,7 +47,7 @@ struct ThemeTests {
     }
     
     @Test func newThemeWithOneExam() throws {
-        let p1 = try Exam(title: "P1", date: Date())
+        let p1 = Exam(title: "P1", date: Date())
         let theme = try Theme(title: "Fisica", helpLevel: 4, colorKey: "green", exams: [p1])
         
         #expect(theme.exams.count == 1)
@@ -55,9 +55,9 @@ struct ThemeTests {
         #expect(theme.hasExam == true)
     }
     @Test func newThemeWithMoreThanOneExam() throws {
-        let p1 = try Exam(title: "P1", date: Date())
-        let p2 = try Exam(title: "P2", date: Date())
-        let p3 = try Exam(title: "P2", date: Date())
+        let p1 = Exam(title: "P1", date: Date())
+        let p2 = Exam(title: "P2", date: Date())
+        let p3 = Exam(title: "P2", date: Date())
         let theme = try Theme(title: "Fisica", helpLevel: 4, colorKey: "green", exams: [p1, p2, p3])
         
         #expect(theme.exams.count == 3)
@@ -68,7 +68,7 @@ struct ThemeTests {
     }
     
     @Test func newThemeWithExamAndFurtherExamRemoval() throws {
-        let p1 = try Exam(title: "P1", date: Date())
+        let p1 = Exam(title: "P1", date: Date())
         let theme = try Theme(title: "Quimica", helpLevel: 5, colorKey: "red", exams: [p1])
         theme.exams.remove(at: 0)
         

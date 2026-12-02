@@ -25,7 +25,7 @@ struct ThemeRepositoryTests {
         self.repository = ThemeRepository(context: ModelContext(container))
         self.themeWithoutExam = try Theme(title: "Calculo", helpLevel: 3, colorKey: "LightGreen")
         
-        let p1 = try Exam(title: "P1", date: Date())
+        let p1 = Exam(title: "P1", date: Date())
         self.exam = p1
         self.themeWithExam = try Theme(title: "Fisica", helpLevel: 5, colorKey: "Red", exams: [p1])
         }
@@ -80,7 +80,7 @@ struct ThemeRepositoryTests {
     }
     
     @Test func removeExamFromTheme() throws {
-        let p2 = try Exam(title: "P2", date: Date())
+        let p2 = Exam(title: "P2", date: Date())
         let theme = try Theme(title: "Estatistica", helpLevel: 2, colorKey: "red", exams: [p2])
         try repository.add(theme)
         #expect(theme.hasExam == true)
