@@ -64,10 +64,22 @@ struct ThemeRepository {
     /// - Parameter theme: O tema de estudo que será cadastrado.
     /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
     func add(_ theme: Theme) throws {
-        context.insert(theme)
-        try save()
+        try context.transaction {
+            context.insert(theme)
+        }
     }
     
+    /// Grava a edição do tema e exclui as avaliações retiradas na mesma transação.
+    func update(_ theme: Theme, changes: () throws -> Void) throws {
+        try context.transaction {
+            let previousExams = theme.exams
+            try changes()
+            for exam in previousExams where !theme.exams.contains(exam) {
+                context.delete(exam)
+            }
+        }
+    }
+
     /// Busca todos os temas de estudo, sem filtro ou ordenação explícita.
     ///
     /// - Returns: Retorna os temas encontrados. Se nenhum estiver cadastrado,

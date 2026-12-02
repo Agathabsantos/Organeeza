@@ -6,6 +6,21 @@
 //
 
 import SwiftData
+import Foundation
+
+enum ThemeError: LocalizedError {
+    case invalidTitle
+    case titleTooLong
+    case invalidHelpLevel
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidTitle: "Informe o nome do tema."
+        case .titleTooLong: "Use até 100 caracteres no nome do tema."
+        case .invalidHelpLevel: "Escolha uma dificuldade de 1 a 5."
+        }
+    }
+}
 
 /// Uma matéria ou tarefa para a qual o estudante deseja se preparar.
 ///
@@ -36,11 +51,26 @@ final class Theme {
     ///  > Important: O nível de ajuda aceita qualquer valor inteiro, mas a regra impõe que seu valor deve ser entre 1 e 5.
     ///  - colorKey: Nome da cor escolhida pelo usuário para o tema
     ///  - exams: Lista de avaliações, caso o usuário não tenha avaliações a lista fica vazia. []
-    init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = []) {
-        self.title = title
+    init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = []) throws {
+        self.title = try Self.validate(title: title, helpLevel: helpLevel)
         self.helpLevel = helpLevel
         self.colorKey = colorKey
         self.exams = exams
     }
-    
+
+    /// Valida os dados de criação ou edição e devolve o título sem espaços nas pontas.
+    static func validate(title: String, helpLevel: Int) throws -> String {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty else {
+            throw ThemeError.invalidTitle
+        }
+        guard trimmedTitle.count <= 100 else {
+            throw ThemeError.titleTooLong
+        }
+        
+        guard (1...5).contains(helpLevel) else {
+            throw ThemeError.invalidHelpLevel
+        }
+        return trimmedTitle
+    }
 }
