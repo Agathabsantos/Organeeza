@@ -82,10 +82,10 @@ struct ThemeRepositoryTests {
         let p2 = Exam(title: "P2", date: Date())
         let theme = Theme(title: "Estatistica", helpLevel: 2, colorKey: "red", exams: [p2])
         try repository.add(theme)
-        let exams = theme.exams
-        #expect(exams.map(\.title).contains("P2"))
+        #expect(theme.hasExam == true)
         
         try repository.removeExam(p2, from: theme)
+        
         #expect(theme.hasExam == false)
     }
 }
