@@ -12,6 +12,7 @@ struct FormPicker: View {
     let label: String
     let options: [String]
     @Binding var selection: String
+    @Environment(\.formStyle) private var formStyle
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -30,6 +31,7 @@ struct FormPicker: View {
                     Text(selection)
                         .font(.callout)
                         .foregroundStyle(Color("PlaceholderColor"))
+                        
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
                         .foregroundStyle(Color("PlaceholderColor"))
@@ -37,11 +39,11 @@ struct FormPicker: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(Color("TextFieldColorView"))
+                .background(formStyle.fieldColor)
                 .clipShape(.capsule)
                 .overlay(
                     Capsule()
-                        .stroke(Color("TextFieldBorderColorView"), lineWidth: 1)
+                        .stroke(formStyle.borderColor, lineWidth: 1)
                 )
             }
         }

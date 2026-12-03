@@ -17,6 +17,7 @@ struct AppTabView: View {
                 MyRhythmView()
             }
         }
+        .tint(Color("ButtonColor"))
     }
 }
 

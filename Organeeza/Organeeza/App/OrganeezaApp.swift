@@ -11,6 +11,7 @@ import SwiftData
 @main
 struct OrganeezaApp: App {
     let container: ModelContainer
+    @AppStorage("didOnboard") private var didOnboard = false
     
     init() {
         let schema = Schema([User.self, Theme.self, Exam.self])
@@ -24,7 +25,13 @@ struct OrganeezaApp: App {
      
     var body: some Scene {
         WindowGroup {
-            AppTabView()
+            if didOnboard {
+                AppTabView()
+            } else {
+                WelcomeView {
+                    didOnboard = true
+                }
+            }
         }
         .modelContainer(container)
     }

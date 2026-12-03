@@ -58,6 +58,7 @@ struct TimePickerSheet: View {
                     Button(role: .close) {
                         dismiss()
                     }
+                    .tint(.primary)
                 }
 
                 // Confirmar (check em vidro preenchido)

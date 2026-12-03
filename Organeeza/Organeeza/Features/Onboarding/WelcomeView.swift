@@ -16,6 +16,7 @@ struct WelcomeView: View {
 
     @State private var name = ""
     @State private var schedule = "Selecione como quer definir"
+    @State private var days = ""
     @State private var hours = 0
     @State private var minutes = 0
 
@@ -27,9 +28,13 @@ struct WelcomeView: View {
         hours == 0 && minutes == 0
     }
 
-    /// O botão só funciona com nome e tempo preenchidos.
+    /// O botão só funciona com nome, agenda e tempo preenchidos
+    /// (e com os dias, quando a agenda for "Diariamente").
     private var canStart: Bool {
-        !name.isEmpty && !isTimeEmpty
+        !name.isEmpty
+        && schedule != "Selecione como quer definir"
+        && !isTimeEmpty
+        && (schedule != "Diariamente" || !days.isEmpty)
     }
 
     // MARK: - Tela
@@ -69,6 +74,15 @@ struct WelcomeView: View {
                     selection: $schedule
                 )
 
+                if schedule == "Diariamente" {
+                    FormTextField(
+                        label: "Quer definir quantos dias?",
+                        placeholder: "Ex: 30",
+                        text: $days
+                    )
+                    .keyboardType(.numberPad)
+                }
+
                 FormSelectField(
                     label: "Qual seu tempo disponível nesse intervalo?",
                     placeholder: "Selecione o tempo",
@@ -78,6 +92,7 @@ struct WelcomeView: View {
                 }
             }
             .padding(.top, 32)
+            .animation(.default, value: schedule)
 
             Spacer()
 

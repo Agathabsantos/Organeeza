@@ -12,6 +12,7 @@ struct FormTextField: View {
     let label: String
     let placeholder: String
     @Binding var text: String
+    @Environment(\.formStyle) private var formStyle
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8){
@@ -28,11 +29,11 @@ struct FormTextField: View {
             )
             .padding(.horizontal, 16)
             .frame(height: 40)
-            .background(Color("TextFieldColorView"))
+            .background(formStyle.fieldColor)
             .clipShape(.capsule)
             .overlay(
                 Capsule()
-                    .stroke(Color("TextFieldBorderColorView"), lineWidth: 1)
+                    .stroke(formStyle.borderColor, lineWidth: 1)
             )
             
         }
