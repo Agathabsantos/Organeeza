@@ -6,6 +6,14 @@
 //
 
 import SwiftData
+import Foundation
+
+enum UserError: Error {
+    case invalidName
+    case tooLongName
+    case invalidDayCount
+    case invalidAvailableMinutes
+}
 
 /// Representa o estudante e sua disponibilidade para estudar.
 @Model
@@ -22,9 +30,29 @@ final class User {
     ///   - studyDayCount: A quantidade de dias em que pretende estudar.
     ///   - availableMinutesPerDay: O tempo disponível em cada dia, em minutos,
     ///     para dividir entre todos os temas de estudo.
-    init(name: String, studyDayCount: Int, availableMinutesPerDay: Int) {
-        self.name = name
+    init(name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws {
+        self.name = try Self.validate(name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
         self.studyDayCount = studyDayCount
         self.availableMinutesPerDay = availableMinutesPerDay
+    }
+    
+    static func validate(name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws -> String {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else {
+            throw UserError.invalidName
+        }
+        guard trimmedName.count <= 100 else {
+            throw UserError.tooLongName
+        }
+        
+        guard studyDayCount > 0 else {
+            throw UserError.invalidDayCount
+        }
+        
+        guard (1..<1440).contains(availableMinutesPerDay) else {
+            throw UserError.invalidAvailableMinutes
+        }
+        
+        return trimmedName
     }
 }

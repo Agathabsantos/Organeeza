@@ -31,6 +31,7 @@ final class Theme {
     var title: String
     var helpLevel: Int
     var colorKey: String
+    var isPriority: Bool
     
     /// A lista de avaliações vinculadas ao tema.
     ///
@@ -51,11 +52,12 @@ final class Theme {
     ///  > Important: O nível de ajuda aceita qualquer valor inteiro, mas a regra impõe que seu valor deve ser entre 1 e 5.
     ///  - colorKey: Nome da cor escolhida pelo usuário para o tema
     ///  - exams: Lista de avaliações, caso o usuário não tenha avaliações a lista fica vazia. []
-    init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = []) throws {
+    init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = [], isPriority: Bool = false) throws {
         self.title = try Self.validate(title: title, helpLevel: helpLevel)
         self.helpLevel = helpLevel
         self.colorKey = colorKey
         self.exams = exams
+        self.isPriority = isPriority
     }
 
     /// Valida os dados de criação ou edição e devolve o título sem espaços nas pontas.
