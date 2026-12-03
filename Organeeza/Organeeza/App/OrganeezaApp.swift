@@ -11,6 +11,7 @@ import SwiftData
 @main
 struct OrganeezaApp: App {
     let container: ModelContainer
+    
     @AppStorage("didOnboard") private var didOnboard = false
     
     init() {
@@ -25,10 +26,15 @@ struct OrganeezaApp: App {
      
     var body: some Scene {
         WindowGroup {
+            
             if didOnboard {
                 AppTabView()
             } else {
-                WelcomeView {
+                WelcomeView(
+                    onBoardingViewModel: OnboardingViewModel(
+                        repository: UserRepository(context: container.mainContext)
+                    )
+                ){
                     didOnboard = true
                 }
             }

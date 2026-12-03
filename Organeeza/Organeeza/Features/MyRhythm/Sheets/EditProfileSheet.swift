@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Sheet "Editar meu Ritmo": nome do usuário e disponibilidade de estudo.
 struct EditProfileSheet: View {
+    @State var viewModel: EditProfileViewModel
+    
     @Environment(\.dismiss) private var dismiss
 
     // MARK: - Valores da tela (só visual, por enquanto)
@@ -38,7 +41,7 @@ struct EditProfileSheet: View {
                     FormTextField(
                         label: "Seu nome",
                         placeholder: "Usuário",
-                        text: $name
+                        text: $viewModel.name
                     )
 
                     // Meu ritmo
@@ -48,28 +51,25 @@ struct EditProfileSheet: View {
                             .foregroundStyle(Color("LabelColor"))
                             .padding(.bottom, -6)
 
-                        FormPicker(
-                            label: "Como quer definir sua agenda de estudos?",
-                            options: ["Diariamente", "Semanalmente", "Quinzenalmente", "Mensalmente"],
-                            selection: $schedule
+                        FormTextField(
+                            label: "Quer definir seus estudos em quantos dias?",
+                            placeholder: "Ex: 30",
+                            text: $viewModel.days
                         )
-
-                        if schedule == "Diariamente" {
-                            FormTextField(
-                                label: "Quer definir quantos dias?",
-                                placeholder: "Ex: 30",
-                                text: $days
-                            )
-                            .keyboardType(.numberPad)
+                        .keyboardType(.numberPad)
+                        .onChange(of: viewModel.days) { _, newValue in
+                            let onlyNumbers = String(newValue.filter(\.isNumber).prefix(3))
+                            if onlyNumbers != newValue {
+                                viewModel.days = onlyNumbers
+                            }
                         }
 
-                        FormSelectField(
-                            label: "Qual seu tempo disponível nesse intervalo?",
+                        FormTimePicker(
+                            label: "Qual seu tempo disponível por dia?",
                             placeholder: "Selecione o tempo",
-                            value: isTimeEmpty ? nil : "\(hours)h \(minutes)min"
-                        ) {
-                            isShowingTimeSheet = true
-                        }
+                            hours: $viewModel.hours,
+                            minutes: $viewModel.minutes
+                        )
                     }
                     .animation(.default, value: schedule)
                 }
@@ -92,10 +92,15 @@ struct EditProfileSheet: View {
                 // Salvar (check em vidro preenchido)
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
-                        // Próximo passo: salvar no User
-                        dismiss()
+                        do {
+                            try viewModel.save()
+                            dismiss()
+                        } catch {
+                            print("Erro ao salvar: \(error)")
+                        }
                     }
                     .tint(Color("ButtonColor"))
+                    .disabled(!viewModel.canSave)
                 }
             }
             .sheet(isPresented: $isShowingTimeSheet) {
@@ -106,8 +111,14 @@ struct EditProfileSheet: View {
 }
 
 #Preview {
-    Text("Tela de fundo")
+    let container = try! ModelContainer(
+        for: User.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let repository = UserRepository(context: container.mainContext)
+
+    return Text("Tela de fundo")
         .sheet(isPresented: .constant(true)) {
-            EditProfileSheet()
+            EditProfileSheet(viewModel: EditProfileViewModel(repository: repository))
         }
 }

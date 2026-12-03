@@ -6,15 +6,23 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct AppTabView: View {
+    @Environment(\.modelContext) private var modelContext
+    
     var body: some View {
         TabView {
             Tab("Temas", systemImage: "target"){
                 ThemeCoordinatorView()
             }
-            Tab("Meu ritmo", systemImage: "waveform.path.ecg"){
-                MyRhythmView()
+            Tab("Meu ritmo", systemImage: "waveform.path.ecg") {
+                MyRhythmView(
+                    viewModel: MyRhythmViewModel(
+                        userRepository: UserRepository(context: modelContext),
+                        themeRepository: ThemeRepository(context: modelContext)
+                    )
+                )
             }
         }
         .tint(Color("ButtonColor"))

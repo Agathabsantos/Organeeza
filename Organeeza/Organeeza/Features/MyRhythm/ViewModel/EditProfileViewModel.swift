@@ -1,0 +1,70 @@
+//
+//  EditProfileViewModel.swift
+//  Organeeza
+//
+//  Created by Agatha Barbosa Marinho dos Santos on 03/12/26.
+//
+
+import Foundation
+import Observation
+
+/// Erros da edição de perfil.
+enum EditProfileError: Error {
+    case userNotFound
+}
+
+@MainActor
+@Observable
+final class EditProfileViewModel {
+    private let repository: UserRepository
+    /// Usuário que está sendo editado.
+    private var user: User?
+
+    // Campos que a tela edita
+    var name = ""
+    var days = ""
+    var hours = 0
+    var minutes = 0
+
+    /// Quantidade de dias convertida para número.
+    var studyDayCount: Int {
+        Int(days) ?? 0
+    }
+
+    /// Tempo por dia convertido para minutos.
+    var availableMinutesPerDay: Int {
+        hours * 60 + minutes
+    }
+
+    /// O check só funciona com tudo preenchido.
+    var canSave: Bool {
+        !name.trimmingCharacters(in: .whitespaces).isEmpty
+        && studyDayCount > 0
+        && availableMinutesPerDay > 0
+    }
+
+    /// Busca o usuário salvo e preenche os campos com os dados atuais.
+    init(repository: UserRepository) {
+        self.repository = repository
+
+        if let user = try? repository.fetchProfile() {
+            self.user = user
+            name = user.name
+            days = String(user.studyDayCount)
+            hours = user.availableMinutesPerDay / 60
+            minutes = user.availableMinutesPerDay % 60
+        }
+    }
+
+    /// Atualiza o perfil com os valores dos campos.
+    func save() throws {
+        guard let user else { throw EditProfileError.userNotFound }
+
+        try repository.update(
+            user: user,
+            name: name,
+            studyDayCount: studyDayCount,
+            availableMinutesPerDay: availableMinutesPerDay
+        )
+    }
+}

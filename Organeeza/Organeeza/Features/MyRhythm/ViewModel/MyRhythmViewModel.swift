@@ -1,0 +1,87 @@
+//
+//  MyRhythmViewModel.swift
+//  Organeeza
+//
+//  Created by Agatha Barbosa Marinho dos Santos on 03/12/26.
+//
+
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class MyRhythmViewModel {
+    private let userRepository: UserRepository
+    private let themeRepository: ThemeRepository
+    
+    /// Dados carregados do banco.
+    private(set) var user: User?
+    private(set) var themes: [Theme] = []
+
+    /// Ordem escolhida no filtro.
+    var sortOrder = "Prioridade"
+
+    init(userRepository: UserRepository, themeRepository: ThemeRepository) {
+        self.userRepository = userRepository
+        self.themeRepository = themeRepository
+    }
+    
+    /// Busca o usuário e os temas salvos.
+    func load() throws {
+        user = try userRepository.fetchProfile()
+        themes = try themeRepository.fetchAll()
+    }
+    
+    // MARK: - Dados do card de resumo
+    var userName: String {
+        user?.name ?? "Usuário"
+    }
+
+    var studyDayCount: Int {
+        user?.studyDayCount ?? 0
+    }
+
+    /// Tempo total do período: minutos por dia × quantidade de dias.
+    var totalMinutes: Int {
+        (user?.availableMinutesPerDay ?? 0) * studyDayCount
+    }
+    
+    // MARK: - Lista de temas
+    /// Temas na ordem escolhida no filtro.
+    var sortedThemes: [Theme] {
+        switch sortOrder {
+        case "Nome":
+            themes.sorted { $0.title < $1.title }
+        case "Data da prova":
+            themes.sorted { (nextExamDate(of: $0) ?? .distantFuture) < (nextExamDate(of: $1) ?? .distantFuture) }
+        default: // Prioridade: mais difícil primeiro
+            themes.sorted { $0.helpLevel > $1.helpLevel }
+        }
+    }
+
+    /// Data da próxima avaliação do tema (ou nil, se não tiver).
+    func nextExamDate(of theme: Theme) -> Date? {
+        theme.exams.map(\.date).filter { $0 >= .now }.min()
+    }
+
+    /// Texto embaixo do nome do tema.
+    func subtitle(for theme: Theme) -> String {
+        guard let date = nextExamDate(of: theme) else { return "Sem avaliações" }
+        let days = Calendar.current.dateComponents([.day], from: .now, to: date).day ?? 0
+        return days == 0 ? "Prova hoje" : "Prova em \(days) dias"
+    }
+
+    /// Tempo sugerido para o tema: o total dividido pelo peso da dificuldade.
+    func suggestedMinutes(for theme: Theme) -> Int {
+        let totalWeight = themes.reduce(0) { $0 + $1.helpLevel }
+        guard totalWeight > 0 else { return 0 }
+        return totalMinutes * theme.helpLevel / totalWeight
+    }
+
+    /// Converte minutos em texto, como "4h" ou "2h30".
+    func formatted(_ minutes: Int) -> String {
+        let h = minutes / 60
+        let m = minutes % 60
+        return m == 0 ? "\(h)h" : "\(h)h\(String(format: "%02d", m))"
+    }
+}
