@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Tela de boas-vindas
 struct WelcomeView: View {
+    @State var onBoardingViewModel: OnboardingViewModel
+    
     /// O que fazer quando o usuário toca em "Começar".
     var onFinish: () -> Void = {}
 
@@ -16,8 +19,8 @@ struct WelcomeView: View {
 
     @State private var name = ""
     @State private var days = ""
-    @State private var hours = 0
-    @State private var minutes = 0
+    @State private var hours: Int = 0
+    @State private var minutes: Int = 0
 
     /// Indica se o usuário ainda não escolheu um tempo.
     private var isTimeEmpty: Bool {
@@ -57,28 +60,28 @@ struct WelcomeView: View {
                 FormTextField(
                     label: "Como quer ser chamado(a)?",
                     placeholder: "Insira como quer ser chamado(a)",
-                    text: $name
+                    text: $onBoardingViewModel.name
                 )
                 
                 FormTextField(
                     label: "Quer definir seus estudos em quantos dias?",
                     placeholder: "Ex: 30",
-                    text: $days
+                    text: $onBoardingViewModel.days
                 )
                 .keyboardType(.numberPad)
                 // Aceita só números (até 3 dígitos), mesmo se a pessoa colar um texto
-                .onChange(of: days) { _, newValue in
+                .onChange(of: onBoardingViewModel.days) { _, newValue in
                     let onlyNumbers = String(newValue.filter(\.isNumber).prefix(3))
                     if onlyNumbers != newValue {
-                        days = onlyNumbers
+                        onBoardingViewModel.days = onlyNumbers
                     }
                 }
 
                 FormTimePicker(
                     label: "Qual seu tempo disponível por dia?",
                     placeholder: "Selecione o tempo",
-                    hours: $hours,
-                    minutes: $minutes
+                    hours: $onBoardingViewModel.hours,
+                    minutes: $onBoardingViewModel.minutes
                 )
             }
             .padding(.top, 32)
@@ -87,11 +90,15 @@ struct WelcomeView: View {
 
             // Botão
             PrimaryButton(title: "Começar") {
-                print("Nome: \(name), dias: \(days), tempo por dia: \(hours)h \(minutes)min")
-                onFinish()
+                do {
+                    try onBoardingViewModel.save()
+                    onFinish()
+                } catch {
+                    print("Erro ao salvar: \(error)")
+                }
             }
-            .disabled(!canStart)
-            .opacity(canStart ? 1 : 0.5)
+            .disabled(!onBoardingViewModel.canStart)
+            .opacity(onBoardingViewModel.canStart ? 1 : 0.5)
             .padding(.bottom, 16)
         }
         .padding(.horizontal, 24)
@@ -109,5 +116,13 @@ struct WelcomeView: View {
 }
 
 #Preview {
-    WelcomeView()
+    let container = try! ModelContainer(
+        for: User.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let repository = UserRepository(context: container.mainContext)
+
+    return WelcomeView(
+        onBoardingViewModel: OnboardingViewModel(repository: repository)
+    )
 }
