@@ -43,8 +43,19 @@ struct UserRepository {
             throw UserRepositoryError.userAlreadyExists
         }
         
-        let user = User(name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
+        let user = try User(name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
         context.insert(user)
+        try save()
+    }
+    
+    /// Atualiza os dados do usuário no SwiftData
+    func update(user: User, name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws {
+        let trimmedName = try User.validate(name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
+        
+        user.name = trimmedName
+        user.studyDayCount = studyDayCount
+        user.availableMinutesPerDay = availableMinutesPerDay
+        
         try save()
     }
     
@@ -53,5 +64,5 @@ struct UserRepository {
     /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
     func save() throws {
         try context.save()
-    }
+    }   
 }
