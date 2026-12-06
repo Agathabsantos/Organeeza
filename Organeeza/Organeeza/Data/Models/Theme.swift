@@ -41,6 +41,9 @@ final class Theme {
     @Relationship(deleteRule: .cascade)
     var exams: [Exam] = []
     
+    @Relationship(deleteRule: .cascade)
+    var studySessions: [StudySession] = []
+    
     /// Uma propriedade calculada que retorna se o ``Theme`` possui ou não uma avaliação, verificando se a lista de avaliações não esta vazia
     var hasExam: Bool {
         return !exams.isEmpty

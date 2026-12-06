@@ -6,9 +6,11 @@
 //
 
 import SwiftData
+import Foundation
 
 enum ThemeRepositoryError: Error {
     case examNotFound
+    case invalidStudyDuration
 }
 
 /// Persiste temas e suas avaliações no SwiftData.
@@ -38,6 +40,19 @@ struct ThemeRepository {
     func add(_ theme: Theme) throws {
         try context.transaction {
             context.insert(theme)
+        }
+    }
+    
+    /// Registra uma sessão de estudo no tema, com a duração em segundos.
+    func addStudySession(to theme: Theme, duration: TimeInterval) throws {
+        guard duration.isFinite, duration > 0 else {
+            throw ThemeRepositoryError.invalidStudyDuration
+        }
+
+        try context.transaction {
+            let session = StudySession(duration: duration)
+            context.insert(session)
+            theme.studySessions.append(session)
         }
     }
     

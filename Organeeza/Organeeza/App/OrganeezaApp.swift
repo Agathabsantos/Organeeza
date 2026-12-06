@@ -15,7 +15,7 @@ struct OrganeezaApp: App {
     @AppStorage("didOnboard") private var didOnboard = false
     
     init() {
-        let schema = Schema([User.self, Theme.self, Exam.self])
+        let schema = Schema([User.self, Theme.self, Exam.self, StudySession.self])
         
         do {
             container = try ModelContainer(for: schema)

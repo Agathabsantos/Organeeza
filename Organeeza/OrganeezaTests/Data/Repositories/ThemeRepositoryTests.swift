@@ -18,7 +18,7 @@ struct ThemeRepositoryTests {
     
     
     init() throws {
-        let schema = Schema([User.self, Theme.self, Exam.self])
+        let schema = Schema([User.self, Theme.self, Exam.self, StudySession.self])
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(for: schema, configurations: [configuration])
         self.container = container
@@ -43,6 +43,19 @@ struct ThemeRepositoryTests {
         
         #expect(savedThemes.map(\.title) == ["Calculo"])
         #expect(savedThemes.map(\.exams) == [[]])
+    }
+    
+    @Test func savesStudySessionForTheme() throws {
+        let calculus = themeWithoutExam
+        try repository.add(calculus)
+        try repository.addStudySession(to: calculus, duration: 8 * 60)
+
+        let readContext = ModelContext(container)
+        let themes = try readContext.fetch(FetchDescriptor<Theme>())
+        let savedCalculus = try #require(themes.first { $0.title == calculus.title })
+
+        #expect(savedCalculus.studySessions.count == 1)
+        #expect(savedCalculus.studySessions.first?.duration == 480)
     }
     
     @Test func addPersistentThemeWithExam() throws {

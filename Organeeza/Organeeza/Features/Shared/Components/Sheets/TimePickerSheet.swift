@@ -14,6 +14,9 @@ struct TimePickerSheet: View {
     let title: String
     @Binding var hours: Int
     @Binding var minutes: Int
+    
+    var onConfirm: ((TimeInterval) throws -> Void)? = nil
+    @State private var showsSaveError = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -64,11 +67,24 @@ struct TimePickerSheet: View {
                 // Confirmar (check em vidro preenchido)
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
-                        dismiss()
+                        let seconds = TimeInterval((hours * 60 + minutes) * 60)
+
+                        do {
+                            try onConfirm?(seconds)
+                            dismiss()
+                        } catch {
+                            showsSaveError = true
+                        }
                     }
+                    .disabled(onConfirm != nil && hours == 0 && minutes == 0)
                     .tint(Color("ButtonColor"))
                 }
             }
+        }
+        .alert("Não foi possível registrar o tempo.", isPresented: $showsSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Tente confirmar novamente.")
         }
         .presentationDetents([.height(280)])
         .presentationBackground(Color("BackgroundColorView"))

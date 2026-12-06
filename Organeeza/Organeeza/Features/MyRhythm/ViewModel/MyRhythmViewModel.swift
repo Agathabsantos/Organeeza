@@ -46,12 +46,30 @@ final class MyRhythmViewModel {
         (user?.availableMinutesPerDay ?? 0) * studyDayCount
     }
     
+    /// Soma o tempo de todas as sessões antes de converter para minutos completos.
+    var totalStudiedMinutes: Int {
+        var seconds: TimeInterval = 0
+
+        for theme in themes {
+            for session in theme.studySessions {
+                seconds += session.duration
+            }
+        }
+
+        return Int(seconds / 60)
+    }
+
+    var totalProgress: Double {
+        guard totalMinutes > 0 else { return 0 }
+        return min(Double(totalStudiedMinutes) / Double(totalMinutes), 1)
+    }
+    
     // MARK: - Lista de temas
     /// Temas na ordem escolhida no filtro.
     var sortedThemes: [Theme] {
         switch sortOrder {
         case "Nome":
-            themes.sorted { $0.title < $1.title }
+            themes.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         case "Data da prova":
             themes.sorted { (nextExamDate(of: $0) ?? .distantFuture) < (nextExamDate(of: $1) ?? .distantFuture) }
         default: // Prioridade: mais difícil primeiro
@@ -73,6 +91,17 @@ final class MyRhythmViewModel {
         return days == 0 ? "Prova hoje" : "Prova em \(days) dias"
     }
 
+    /// Soma as sessões do tema e devolve o total em minutos completos.
+    func studiedMinutes(for theme: Theme) -> Int {
+        var totalSeconds: TimeInterval = 0
+
+        for session in theme.studySessions {
+            totalSeconds += session.duration
+        }
+
+        return Int(totalSeconds / 60)
+    }
+    
     /// Calcula a parcela do tempo de todo o período destinada ao tema, em minutos.
     ///
     /// Multiplica ``totalMinutes`` pelo nível de ajuda do tema e divide pela soma dos níveis dos temas carregados. A divisão inteira descarta a fração de minuto de cada tema, de modo que a soma das sugestões pode ficar abaixo do total. Se a soma dos níveis for zero, retorna zero.
@@ -80,6 +109,14 @@ final class MyRhythmViewModel {
         let totalWeight = themes.reduce(0) { $0 + $1.helpLevel }
         guard totalWeight > 0 else { return 0 }
         return totalMinutes * theme.helpLevel / totalWeight
+    }
+    
+    func progress(for theme: Theme) -> Double {
+        let goal = suggestedMinutes(for: theme)
+        guard goal > 0 else { return 0 }
+
+        let studied = studiedMinutes(for: theme)
+        return min(Double(studied) / Double(goal), 1)
     }
 
     /// Converte minutos em texto, como "4h" ou "2h30".
