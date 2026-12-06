@@ -14,61 +14,23 @@ struct ThemeFormView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    // MARK: - Valores da tela (só visual, por enquanto)
-    // Depois, trocar por propriedades do formViewModel.
-
-    @State private var name = ""
-    @State private var hasExams = false
-    @State private var exams = [ExamDraft()]
-    @State private var difficulty: Int? = nil
-    @State private var color = "LightOrange"
+    @State private var showsSaveError = false
 
     // MARK: - Tela
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    FormTextField(
-                        label: "Nome do tema",
-                        placeholder: "Insira o nome do seu tema",
-                        text: $formViewModel.title
-                    )
-
-                    FormExamsCard(hasExams: $hasExams, exams: $exams)
-
-                    // Dificuldade
-                    VStack(alignment: .leading, spacing: 8) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Dificuldade")
-                                .font(.callout.weight(.semibold))
-                                .foregroundStyle(Color("LabelColor"))
-                            Text("Informe a dificuldade que acredita ter nesse tema")
-                                .font(.caption)
-                                .foregroundStyle(Color("InputSubtitle"))
-                        }
-
-                        DifficultyPicker(selection: Binding(
-                            get: { formViewModel.helpLevel },
-                            set: { formViewModel.helpLevel = $0 ?? 1 }
-                        ))
-                    }
-
-                    // Cor
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Cor do tema")
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(Color("LabelColor"))
-
-                        ThemeColorPicker(selection: $formViewModel.colorKey)
-                    }
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 16)
+                ThemeFormFields(formViewModel: formViewModel)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 16)
             }
             .background(Color("BackgroundColorSheet"))
             .navigationTitle(formViewModel.isEditing ? "Editar tema" : "Inserir tema")
             .navigationBarTitleDisplayMode(.inline)
+            .alert("Não foi possível salvar o tema.", isPresented: $showsSaveError) {
+                Button("OK", role: .cancel) {}
+            }
             .toolbar {
                 // Fechar (X em vidro)
                 ToolbarItem(placement: .cancellationAction) {
@@ -85,12 +47,55 @@ struct ThemeFormView: View {
                             try formViewModel.save()
                             dismiss()
                         } catch {
-                            print("Erro ao salvar: \(error)")
+                            showsSaveError = true
                         }
                     }
                     .tint(Color("ButtonColor"))
                     .disabled(!formViewModel.canSave)
                 }
+            }
+        }
+    }
+}
+
+/// Campos usados no cadastro e na edição do tema selecionado.
+struct ThemeFormFields: View {
+    @Bindable var formViewModel: ThemeFormViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            FormTextField(
+                label: "Nome do tema",
+                placeholder: "Insira o nome do seu tema",
+                text: $formViewModel.title
+            )
+
+            FormExamsCard(formViewModel: formViewModel)
+
+            // Dificuldade
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Dificuldade")
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(Color("LabelColor"))
+                    Text("Informe a dificuldade que acredita ter nesse tema")
+                        .font(.caption)
+                        .foregroundStyle(Color("InputSubtitle"))
+                }
+
+                DifficultyPicker(selection: Binding(
+                    get: { formViewModel.helpLevel },
+                    set: { formViewModel.helpLevel = $0 ?? 1 }
+                ))
+            }
+
+            // Cor
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Cor do tema")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Color("LabelColor"))
+
+                ThemeColorPicker(selection: $formViewModel.colorKey)
             }
         }
     }

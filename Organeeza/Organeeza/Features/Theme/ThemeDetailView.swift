@@ -10,7 +10,9 @@ import SwiftData
 
 /// Detalhe de um tema, com as abas Tema (edição) e Cronômetro.
 struct ThemeDetailView: View {
-    let theme: Theme
+    @State var formViewModel: ThemeFormViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var showsSaveError = false
 
     /// Abas do segmented control.
     enum DetailTab: String, CaseIterable {
@@ -20,15 +22,6 @@ struct ThemeDetailView: View {
 
     @State private var selectedTab: DetailTab = .theme
 
-    // MARK: - Valores da tela (só visual, por enquanto)
-    // Depois, preencher com os dados do `theme` e salvar pelo ViewModel.
-
-    @State private var name = "Cálculo II"
-    @State private var hasExams = false
-    @State private var exams = [ExamDraft()]
-    @State private var difficulty: Int? = nil
-    @State private var color = "LightCyan"
-
     // MARK: - Tela
 
     var body: some View {
@@ -37,10 +30,10 @@ struct ThemeDetailView: View {
                 // Título com a bolinha da cor do tema
                 HStack(spacing: 12) {
                     Circle()
-                        .fill(Color(color))
+                        .fill(Color(formViewModel.colorKey))
                         .frame(width: 24, height: 24)
 
-                    Text(name)
+                    Text(formViewModel.title)
                         .font(.largeTitle.bold())
                         .foregroundStyle(Color("ViewTitleColor"))
                 }
@@ -56,42 +49,11 @@ struct ThemeDetailView: View {
                 // Conteúdo da aba escolhida
                 switch selectedTab {
                 case .theme:
-                    VStack(alignment: .leading, spacing: 24) {
-                        FormTextField(
-                            label: "Nome do tema",
-                            placeholder: "Insira o nome do seu tema",
-                            text: $name
-                        )
-
-                        FormExamsCard(hasExams: $hasExams, exams: $exams)
-
-                        // Dificuldade
-                        VStack(alignment: .leading, spacing: 8) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Dificuldade")
-                                    .font(.callout.weight(.semibold))
-                                    .foregroundStyle(Color("LabelColor"))
-                                Text("Informe a dificuldade que acredita ter nesse tema")
-                                    .font(.caption)
-                                    .foregroundStyle(Color("InputSubtitle"))
-                            }
-
-                            DifficultyPicker(selection: $difficulty)
-                        }
-
-                        // Cor
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Cor do tema")
-                                .font(.callout.weight(.semibold))
-                                .foregroundStyle(Color("LabelColor"))
-
-                            ThemeColorPicker(selection: $color)
-                        }
-                    }
+                    ThemeFormFields(formViewModel: formViewModel)
 
                 case .chronometer:
                     Spacer()
-                    ChronometerView(color: color)
+                    ChronometerView(color: formViewModel.colorKey)
                 }
             }
             .padding(.horizontal, 24)
@@ -99,6 +61,24 @@ struct ThemeDetailView: View {
         }
         .background(Color("BackgroundColorView"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if selectedTab == .theme {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(role: .confirm) {
+                        do {
+                            try formViewModel.save()
+                            dismiss()
+                        } catch {
+                            showsSaveError = true
+                        }
+                    }
+                    .disabled(!formViewModel.canSave)
+                }
+            }
+        }
+        .alert("Não foi possível salvar o tema.", isPresented: $showsSaveError) {
+            Button("OK", role: .cancel) {}
+        }
         .animation(.default, value: selectedTab)
     }
 }
@@ -114,8 +94,9 @@ struct ThemeDetailView: View {
     let theme = try! Theme(title: "Cálculo II", helpLevel: 3, colorKey: "LightCyan")
     container.mainContext.insert(theme)
 
+    let repository = ThemeRepository(context: container.mainContext)
     return NavigationStack {
-        ThemeDetailView(theme: theme)
+        ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository, theme: theme))
     }
     .modelContainer(container)
 }

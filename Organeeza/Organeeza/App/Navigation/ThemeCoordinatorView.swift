@@ -14,14 +14,14 @@ struct ThemeCoordinatorView: View {
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
+        let repository = ThemeRepository(context: modelContext)
         NavigationStack(path: $coordinator.path) {
-            ThemeView()
+            ThemeView(themeViewModel: ThemeViewModel(repository: repository))
                 .navigationDestination(for: Route.self) { route in
-                    coordinator.view(for: route)
+                    coordinator.view(for: route, repository: repository)
                 }
         }
         .sheet(item: $coordinator.sheet) { sheet in
-            let repository = ThemeRepository(context: modelContext)
             coordinator.view(for: sheet, repository: repository)
         }
         .environment(coordinator)
