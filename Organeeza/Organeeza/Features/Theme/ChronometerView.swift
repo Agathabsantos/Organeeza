@@ -13,29 +13,31 @@ struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
     let timerViewModel: TimerViewModel
-
+    let saveStudySession: (TimeInterval) throws -> Void
+    
     // MARK: - Sheets e alertas
-
+    
     @State private var isShowingManualTime = false
     @State private var isShowingEndAlert = false
+    @State private var showsSessionSaveError = false
     @State private var manualHours = 0
     @State private var manualMinutes = 0
-
+    
     private var hasStarted: Bool {
         timerViewModel.isRunning || timerViewModel.accumulatedTime > 0
     }
-
+    
     private func timeText(_ remaining: TimeInterval) -> String {
         let totalSeconds = Int(remaining.rounded(.up))
         let hours = totalSeconds / 3600
         let minutes = (totalSeconds % 3600) / 60
         let seconds = totalSeconds % 60
-
+        
         return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
     }
-
+    
     // MARK: - Tela
-
+    
     var body: some View {
         VStack(spacing: 40) {
             // Anel com o tempo no meio
@@ -43,17 +45,17 @@ struct ChronometerView: View {
                 let remaining = timerViewModel.remainingTime()
                 let goal = timerViewModel.plannedDuration
                 let progress = goal > 0 ? max(0, 1 - remaining / goal) : 0
-
+                
                 ZStack {
                     Circle()
                         .stroke(Color("ProgressbarBackgroundColor"), lineWidth: 16)
-
+                    
                     Circle()
                         .trim(from: 0, to: progress)
                         .stroke(Color(color), style: StrokeStyle(lineWidth: 16, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .animation(.linear, value: progress)
-
+                    
                     Text(timeText(remaining))
                         .font(.system(size: 52, weight: .light))
                         .monospacedDigit()
@@ -62,14 +64,14 @@ struct ChronometerView: View {
             }
             .frame(width: 300, height: 300)
             .padding(.top, 8)
-
+            
             // Botões: mudam se o cronômetro já começou
             if hasStarted {
                 HStack(spacing: 48) {
                     CircleActionButton(title: "Encerrar", systemImage: "xmark") {
                         isShowingEndAlert = true
                     }
-
+                    
                     CircleActionButton(
                         title: timerViewModel.isRunning ? "Pausar" : "Continuar",
                         systemImage: timerViewModel.isRunning ? "pause.fill" : "play.fill",
@@ -87,8 +89,10 @@ struct ChronometerView: View {
                     PrimaryButton(title: "Iniciar") {
                         timerViewModel.start()
                     }
-
+                    
                     SecondaryButton(title: "Inserir tempo manualmente") {
+                        manualHours = 0
+                        manualMinutes = 0
                         isShowingManualTime = true
                     }
                 }
@@ -102,21 +106,37 @@ struct ChronometerView: View {
             TimePickerSheet(
                 title: "Inserir tempo manualmente",
                 hours: $manualHours,
-                minutes: $manualMinutes
+                minutes: $manualMinutes,
+                onConfirm: saveStudySession
             )
         }
         // Alerta ao encerrar
         .alert("Deseja encerrar o cronômetro?", isPresented: $isShowingEndAlert) {
             Button("Cancelar", role: .cancel) {}
-            Button("Encerrar", role: .destructive) { timerViewModel.reset() }
+            Button("Encerrar", action: finishSession)
+        }
+        .alert("Não foi possível salvar a sessão.", isPresented: $showsSessionSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Seu tempo está pausado. Toque em Encerrar para tentar novamente.")
         }
         // Botões do alerta em preto (claro) e branco (escuro)
         .tint(.primary)
     }
+    
+    private func finishSession() {
+        timerViewModel.pause()
+        do {
+            try saveStudySession(timerViewModel.elapsedTime())
+            timerViewModel.reset()
+        } catch {
+            showsSessionSaveError = true
+        }
+    }
 }
 
 #Preview {
-    ChronometerView(color: "LightCyan", timerViewModel: TimerViewModel(plannedDuration: 1439 * 60))
+    ChronometerView(color: "LightCyan", timerViewModel: TimerViewModel(plannedDuration: 1439 * 60)) { _ in }
         .padding(24)
         .frame(maxHeight: .infinity)
         .background(Color("BackgroundColorView"))

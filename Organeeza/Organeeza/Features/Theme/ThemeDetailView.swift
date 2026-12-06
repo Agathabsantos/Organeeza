@@ -11,6 +11,7 @@ import SwiftData
 /// Detalhe de um tema, com as abas Tema (edição) e Cronômetro.
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
+    let saveStudySession: (TimeInterval) throws -> Void
     
 #warning("Adicionar tempo do algoritmo aqui em plannedDuration")
     @State private var timerViewModel = TimerViewModel(plannedDuration: 30 * 60)
@@ -57,7 +58,11 @@ struct ThemeDetailView: View {
 
                 case .chronometer:
                     Spacer()
-                    ChronometerView(color: formViewModel.colorKey, timerViewModel: timerViewModel)
+                    ChronometerView(
+                        color: formViewModel.colorKey,
+                        timerViewModel: timerViewModel,
+                        saveStudySession: saveStudySession
+                    )
                 }
             }
             .padding(.horizontal, 24)
@@ -100,7 +105,9 @@ struct ThemeDetailView: View {
 
     let repository = ThemeRepository(context: container.mainContext)
     return NavigationStack {
-        ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository, theme: theme))
+        ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository, theme: theme)) { duration in
+            try repository.addStudySession(to: theme, duration: duration)
+        }
     }
     .modelContainer(container)
 }
