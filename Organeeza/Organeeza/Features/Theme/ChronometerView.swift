@@ -13,6 +13,7 @@ import Combine
 struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
+    let timerViewModel: TimerViewModel
 
     /// Tempo que preenche o anel inteiro, em segundos (1 hora).
     var goal: Int = 3600
@@ -137,7 +138,7 @@ struct ChronometerView: View {
 }
 
 #Preview {
-    ChronometerView(color: "LightCyan")
+    ChronometerView(color: "LightCyan", timerViewModel: TimerViewModel(plannedDuration: 30 * 60))
         .padding(24)
         .frame(maxHeight: .infinity)
         .background(Color("BackgroundColorView"))

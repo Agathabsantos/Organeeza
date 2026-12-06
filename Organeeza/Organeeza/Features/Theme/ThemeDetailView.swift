@@ -11,6 +11,10 @@ import SwiftData
 /// Detalhe de um tema, com as abas Tema (edição) e Cronômetro.
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
+    
+#warning("Adicionar tempo do algoritmo aqui em plannedDuration")
+    @State private var timerViewModel = TimerViewModel(plannedDuration: 30 * 60)
+    
     @Environment(\.dismiss) private var dismiss
     @State private var showsSaveError = false
 
@@ -53,7 +57,7 @@ struct ThemeDetailView: View {
 
                 case .chronometer:
                     Spacer()
-                    ChronometerView(color: formViewModel.colorKey)
+                    ChronometerView(color: formViewModel.colorKey, timerViewModel: timerViewModel)
                 }
             }
             .padding(.horizontal, 24)
