@@ -44,7 +44,7 @@ struct UserRepositoryTests {
     }
     
     @Test(arguments: [("Pedro Canute", 2, 1339)]) func updateUser(name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws {
-        try repository.update(user: self.user, name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
+        try repository.update(user: self.user, name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay, avatar: .lightGreen)
         #expect(self.user.name == "Pedro Canute")
         #expect(self.user.studyDayCount == 2)
         #expect(self.user.availableMinutesPerDay == 1339)
@@ -57,5 +57,6 @@ struct UserRepositoryTests {
         #expect(savedUser.name == name)
         #expect(savedUser.studyDayCount == studyDayCount)
         #expect(savedUser.availableMinutesPerDay == availableMinutesPerDay)
+        #expect(savedUser.avatar == .lightGreen)
     }
 }

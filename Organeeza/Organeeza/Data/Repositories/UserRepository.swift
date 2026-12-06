@@ -49,12 +49,13 @@ struct UserRepository {
     }
     
     /// Atualiza os dados do usuário no SwiftData
-    func update(user: User, name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws {
+    func update(user: User, name: String, studyDayCount: Int, availableMinutesPerDay: Int, avatar: Avatar) throws {
         let trimmedName = try User.validate(name: name, studyDayCount: studyDayCount, availableMinutesPerDay: availableMinutesPerDay)
         
         user.name = trimmedName
         user.studyDayCount = studyDayCount
         user.availableMinutesPerDay = availableMinutesPerDay
+        user.avatarKey = avatar.rawValue
         
         try save()
     }

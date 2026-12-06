@@ -33,9 +33,7 @@ struct EditProfileSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    // Foto
-                    ProfileAvatar(size: 112, showsCameraBadge: true)
-                        .frame(maxWidth: .infinity)
+                    AvatarPicker(selectedAvatar: $viewModel.selectedAvatar)
 
                     // Nome
                     FormTextField(
@@ -121,4 +119,5 @@ struct EditProfileSheet: View {
         .sheet(isPresented: .constant(true)) {
             EditProfileSheet(viewModel: EditProfileViewModel(repository: repository))
         }
+        .modelContainer(container)
 }

@@ -34,6 +34,7 @@ struct MyRhythmView: View {
                 // Resumo da semana (dados de exemplo)
                 RhythmSummaryCard(
                     userName: viewModel.userName,
+                    avatar: viewModel.user?.avatar ?? .lightTerracota,
                     days: viewModel.studyDayCount,
                     studiedText: "0h",
                     goalText: "de \(viewModel.formatted(viewModel.totalMinutes))",
@@ -113,4 +114,5 @@ struct MyRhythmView: View {
             themeRepository: ThemeRepository(context: context)
         )
     )
+    .modelContainer(container)
 }

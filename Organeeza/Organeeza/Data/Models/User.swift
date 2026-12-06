@@ -15,12 +15,25 @@ enum UserError: Error {
     case invalidAvailableMinutes
 }
 
+enum Avatar: String, CaseIterable {
+    case lightTerracota
+    case lightGreen
+    case lightOrange
+    case lightTerracotaBackground
+    case lightCyan
+    case lightOrangeBackground
+}
+
 /// Representa o estudante e sua disponibilidade para estudar.
 @Model
 final class User {
     var name: String
     var studyDayCount: Int
     var availableMinutesPerDay: Int
+    var avatarKey: String = Avatar.lightTerracota.rawValue
+    var avatar: Avatar {
+        Avatar(rawValue: avatarKey) ?? .lightTerracota
+    }
     
     
     /// Cria o perfil do estudante.

@@ -25,6 +25,7 @@ final class EditProfileViewModel {
     var days = ""
     var hours = 0
     var minutes = 0
+    var selectedAvatar: Avatar = .lightTerracota
 
     /// Quantidade de dias convertida para número.
     var studyDayCount: Int {
@@ -53,6 +54,7 @@ final class EditProfileViewModel {
             days = String(user.studyDayCount)
             hours = user.availableMinutesPerDay / 60
             minutes = user.availableMinutesPerDay % 60
+            selectedAvatar = user.avatar
         }
     }
 
@@ -64,7 +66,8 @@ final class EditProfileViewModel {
             user: user,
             name: name,
             studyDayCount: studyDayCount,
-            availableMinutesPerDay: availableMinutesPerDay
+            availableMinutesPerDay: availableMinutesPerDay,
+            avatar: selectedAvatar
         )
     }
 }

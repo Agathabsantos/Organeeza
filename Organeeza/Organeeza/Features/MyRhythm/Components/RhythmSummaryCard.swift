@@ -8,6 +8,7 @@ import SwiftUI
 /// Card amarelo do topo do Meu Ritmo: saudação e progresso da semana.
 struct RhythmSummaryCard: View {
     let userName: String
+    let avatar: Avatar
     let days: Int
     let studiedText: String   // ex.: "3h40"
     let goalText: String      // ex.: "de 10h"
@@ -18,7 +19,7 @@ struct RhythmSummaryCard: View {
         VStack(alignment: .leading, spacing: 24) {
             // Saudação
             HStack(spacing: 16) {
-                ProfileAvatar(size: 64)
+                ProfileAvatar(avatar: avatar, size: 64)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Olá, \(userName)!")
@@ -90,6 +91,7 @@ struct RhythmSummaryCard: View {
 #Preview {
     RhythmSummaryCard(
         userName: "Usuário",
+        avatar: .lightTerracota,
         days: 16,
         studiedText: "3h40",
         goalText: "de 10h",
