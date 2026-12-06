@@ -80,7 +80,9 @@ final class Coordinator {
         switch route {
         case .themeDetail(let theme):
             let form = ThemeFormViewModel(repository: repository, theme: theme)
-            ThemeDetailView(formViewModel: form)
+            ThemeDetailView(formViewModel: form) { duration in
+                try repository.addStudySession(to: theme, duration: duration)
+            }
         }
     }
     

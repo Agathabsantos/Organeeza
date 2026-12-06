@@ -12,13 +12,21 @@ import SwiftData
 struct MyRhythmView: View {
     @Environment(\.modelContext) private var modelContext
     @State var viewModel: MyRhythmViewModel
+    @State private var coordinator = Coordinator()
     /// Controla a sheet "Editar meu Ritmo".
     @State private var isShowingEditProfile = false
 
-    /// Ordem escolhida no botão de filtro.
-    @State private var sortOrder = "Prioridade"
-
     var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            dashboard
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Route.self) { route in
+                    coordinator.view(for: route, repository: ThemeRepository(context: modelContext))
+                }
+        }
+    }
+
+    private var dashboard: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // Header
@@ -36,23 +44,23 @@ struct MyRhythmView: View {
                     userName: viewModel.userName,
                     avatar: viewModel.user?.avatar ?? .lightTerracota,
                     days: viewModel.studyDayCount,
-                    studiedText: "0h",
+                    studiedText: viewModel.formatted(viewModel.totalStudiedMinutes),
                     goalText: "de \(viewModel.formatted(viewModel.totalMinutes))",
-                    progress: 0
+                    progress: viewModel.totalProgress
                 ) {
                     isShowingEditProfile = true
                 }
 
                 // Título da lista + filtro
                 HStack {
-                    Text("Por prioridade")
+                    Text("Por \(viewModel.sortOrder.lowercased())")
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(Color("LabelColor"))
 
                     Spacer()
 
                     Menu {
-                        Picker("Ordenar por", selection: $sortOrder) {
+                        Picker("Ordenar por", selection: $viewModel.sortOrder) {
                             Text("Prioridade").tag("Prioridade")
                             Text("Nome").tag("Nome")
                             Text("Data da prova").tag("Data da prova")
@@ -70,13 +78,19 @@ struct MyRhythmView: View {
                 // Temas (dados de exemplo)
                 VStack(spacing: 16) {
                     ForEach(viewModel.sortedThemes) { theme in
-                        ThemeProgressCard(
-                            title: theme.title,
-                            subtitle: viewModel.subtitle(for: theme),
-                            suggestion: "Sugestão de \(viewModel.formatted(viewModel.suggestedMinutes(for: theme))) de estudo",
-                            progress: 0,
-                            color: theme.colorKey
-                        )
+                        let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
+                        let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
+                        NavigationLink(value: Route.themeDetail(theme)) {
+                            ThemeProgressCard(
+                                title: theme.title,
+                                subtitle: viewModel.subtitle(for: theme),
+                                suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
+                                progress: viewModel.progress(for: theme),
+                                color: theme.colorKey
+                            )
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }

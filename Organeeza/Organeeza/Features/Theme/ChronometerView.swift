@@ -4,7 +4,6 @@
 //
 
 import SwiftUI
-import Combine
 
 /// Aba Cronômetro do detalhe do tema.
 ///
@@ -13,89 +12,87 @@ import Combine
 struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
-
-    /// Tempo que preenche o anel inteiro, em segundos (1 hora).
-    var goal: Int = 3600
-
-    // MARK: - Estado do cronômetro
-
-    @State private var elapsed = 0          // segundos contados
-    @State private var isRunning = false    // está contando agora?
-
+    let timerViewModel: TimerViewModel
+    let saveStudySession: (TimeInterval) throws -> Void
+    
     // MARK: - Sheets e alertas
-
+    
     @State private var isShowingManualTime = false
     @State private var isShowingEndAlert = false
+    @State private var showsSessionSaveError = false
     @State private var manualHours = 0
     @State private var manualMinutes = 0
-
-    /// Dispara a cada 1 segundo.
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
-    /// O cronômetro já foi iniciado (contando ou pausado)?
+    
     private var hasStarted: Bool {
-        elapsed > 0 || isRunning
+        timerViewModel.isRunning || timerViewModel.accumulatedTime > 0
     }
-
-    /// Tempo no formato 00:00:00.
-    private var timeText: String {
-        let hours = elapsed / 3600
-        let minutes = (elapsed % 3600) / 60
-        let seconds = elapsed % 60
+    
+    private func timeText(_ remaining: TimeInterval) -> String {
+        let totalSeconds = Int(remaining.rounded(.up))
+        let hours = totalSeconds / 3600
+        let minutes = (totalSeconds % 3600) / 60
+        let seconds = totalSeconds % 60
+        
         return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
     }
-
-    /// Quanto do anel está preenchido (de 0 a 1).
-    private var progress: Double {
-        min(Double(elapsed) / Double(goal), 1)
-    }
-
+    
     // MARK: - Tela
-
+    
     var body: some View {
         VStack(spacing: 40) {
             // Anel com o tempo no meio
-            ZStack {
-                Circle()
-                    .stroke(Color("ProgressbarBackgroundColor"), lineWidth: 16)
-
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(Color(color), style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear, value: progress)
-
-                Text(timeText)
-                    .font(.system(size: 52, weight: .light))
-                    .monospacedDigit()
-                    .foregroundStyle(Color("LabelColor"))
+            TimelineView(.animation(minimumInterval: 1, paused: !timerViewModel.isRunning)) { _ in
+                let remaining = timerViewModel.remainingTime()
+                let goal = timerViewModel.plannedDuration
+                let progress = goal > 0 ? max(0, 1 - remaining / goal) : 0
+                
+                ZStack {
+                    Circle()
+                        .stroke(Color("ProgressbarBackgroundColor"), lineWidth: 16)
+                    
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(Color(color), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.linear, value: progress)
+                    
+                    Text(timeText(remaining))
+                        .font(.system(size: 52, weight: .light))
+                        .monospacedDigit()
+                        .foregroundStyle(Color("LabelColor"))
+                }
             }
             .frame(width: 300, height: 300)
             .padding(.top, 8)
-
+            
             // Botões: mudam se o cronômetro já começou
             if hasStarted {
                 HStack(spacing: 48) {
                     CircleActionButton(title: "Encerrar", systemImage: "xmark") {
-                        isRunning = false
                         isShowingEndAlert = true
                     }
-
+                    
                     CircleActionButton(
-                        title: isRunning ? "Pausar" : "Continuar",
-                        systemImage: isRunning ? "pause.fill" : "play.fill",
+                        title: timerViewModel.isRunning ? "Pausar" : "Continuar",
+                        systemImage: timerViewModel.isRunning ? "pause.fill" : "play.fill",
                         isPrimary: true
                     ) {
-                        isRunning.toggle()
+                        if timerViewModel.isRunning {
+                            timerViewModel.pause()
+                        } else {
+                            timerViewModel.start()
+                        }
                     }
                 }
             } else {
                 VStack(spacing: 16) {
                     PrimaryButton(title: "Iniciar") {
-                        isRunning = true
+                        timerViewModel.start()
                     }
-
+                    
                     SecondaryButton(title: "Inserir tempo manualmente") {
+                        manualHours = 0
+                        manualMinutes = 0
                         isShowingManualTime = true
                     }
                 }
@@ -104,40 +101,42 @@ struct ChronometerView: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.default, value: hasStarted)
-        // Conta 1 segundo, só se estiver rodando
-        .onReceive(timer) { _ in
-            if isRunning {
-                elapsed += 1
-            }
-        }
         // Sheet de tempo manual
         .sheet(isPresented: $isShowingManualTime) {
             TimePickerSheet(
                 title: "Inserir tempo manualmente",
                 hours: $manualHours,
-                minutes: $manualMinutes
+                minutes: $manualMinutes,
+                onConfirm: saveStudySession
             )
         }
         // Alerta ao encerrar
-        .alert("O estudo foi proveitoso?", isPresented: $isShowingEndAlert) {
-            Button("Não") { resetTimer() }
-            Button("Sim") { resetTimer() }
+        .alert("Deseja encerrar o cronômetro?", isPresented: $isShowingEndAlert) {
+            Button("Cancelar", role: .cancel) {}
+            Button("Encerrar", action: finishSession)
+        }
+        .alert("Não foi possível salvar a sessão.", isPresented: $showsSessionSaveError) {
+            Button("OK", role: .cancel) {}
         } message: {
-            Text("Sua resposta ajusta o tempo sugerido para este tema.")
+            Text("Seu tempo está pausado. Toque em Encerrar para tentar novamente.")
         }
         // Botões do alerta em preto (claro) e branco (escuro)
         .tint(.primary)
     }
-
-    /// Zera o cronômetro (próximo passo: salvar a sessão antes).
-    private func resetTimer() {
-        isRunning = false
-        elapsed = 0
+    
+    private func finishSession() {
+        timerViewModel.pause()
+        do {
+            try saveStudySession(timerViewModel.elapsedTime())
+            timerViewModel.reset()
+        } catch {
+            showsSessionSaveError = true
+        }
     }
 }
 
 #Preview {
-    ChronometerView(color: "LightCyan")
+    ChronometerView(color: "LightCyan", timerViewModel: TimerViewModel(plannedDuration: 1439 * 60)) { _ in }
         .padding(24)
         .frame(maxHeight: .infinity)
         .background(Color("BackgroundColorView"))
