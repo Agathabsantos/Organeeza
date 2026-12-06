@@ -16,7 +16,7 @@ enum ThemeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidTitle: "Informe o nome do tema."
-        case .titleTooLong: "Use até 100 caracteres no nome do tema."
+        case .titleTooLong: "Use até \(Theme.maxTitleLength) caracteres no nome do tema."
         case .invalidHelpLevel: "Escolha uma dificuldade de 1 a 5."
         }
     }
@@ -28,6 +28,8 @@ enum ThemeError: LocalizedError {
 /// instâncias de ``Exam`` conforme as datas forem definidas.
 @Model
 final class Theme {
+    nonisolated static let maxTitleLength = 60
+
     var title: String
     var helpLevel: Int
     var colorKey: String
@@ -60,13 +62,15 @@ final class Theme {
         self.isPriority = isPriority
     }
 
-    /// Valida os dados de criação ou edição e devolve o título sem espaços nas pontas.
-    static func validate(title: String, helpLevel: Int) throws -> String {
+    /// Valida o título e o nível de ajuda e devolve o título sem espaços ou quebras de linha nas pontas.
+    ///
+    /// - Parameter existingTitle: Nome já salvo. Se coincidir com o título normalizado, a edição preserva um nome antigo acima de ``maxTitleLength``. Títulos novos ou renomeados seguem o limite atual.
+    static func validate(title: String, helpLevel: Int, existingTitle: String? = nil) throws -> String {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             throw ThemeError.invalidTitle
         }
-        guard trimmedTitle.count <= 100 else {
+        guard trimmedTitle.count <= maxTitleLength || trimmedTitle == existingTitle else {
             throw ThemeError.titleTooLong
         }
         

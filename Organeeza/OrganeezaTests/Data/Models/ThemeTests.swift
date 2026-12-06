@@ -18,10 +18,16 @@ struct ThemeTests {
     }
     
     @Test func rejectLongTitles() {
-        let title = String(repeating: "X", count: 101)
+        let title = String(repeating: "X", count: 61)
         #expect(throws: ThemeError.titleTooLong) {
             try Theme(title: title, helpLevel: 4, colorKey: "green")
         }
+    }
+
+    @Test func accepts60Characters() throws {
+        let title = String(repeating: "á", count: 60)
+        let theme = try Theme(title: title, helpLevel: 1, colorKey: "LightCyan")
+        #expect(theme.title == title)
     }
     
     @Test func rejectsInvalidHelpLevel() {

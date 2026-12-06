@@ -42,11 +42,19 @@ struct FormExamsCard: View {
                         .foregroundStyle(Color("AvaliationTextColor"))
                         .font(.callout)
                         .fontWeight(.semibold)
-                        
 
-                        DatePicker("Data", selection: $row.date, displayedComponents: .date)
-                            .labelsHidden()
-                            .tint(Color("DatePickerColor"))
+                        let today = Calendar.current.startOfDay(for: .now)
+                        if row.date < today {
+                            VStack(alignment: .trailing) {
+                                Text(row.date, format: .dateTime.day().month().year())
+                                Button("Reagendar") { row.date = today }
+                            }
+                            .font(.caption)
+                        } else {
+                            DatePicker("Data", selection: $row.date, in: today..., displayedComponents: .date)
+                                .labelsHidden()
+                                .tint(Color("DatePickerColor"))
+                        }
                     }
                 }
 
@@ -61,6 +69,7 @@ struct FormExamsCard: View {
                 }
             }
         }
+        .environment(\.locale, Locale(identifier: "pt_BR"))
         .padding(.horizontal, 16)
         .padding(.vertical, formViewModel.includesExams ? 16 : 0)
         .frame(minHeight: 40)

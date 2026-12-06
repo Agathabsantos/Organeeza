@@ -12,6 +12,7 @@ enum ThemeFormError: LocalizedError {
     case missingColor
     case missingExam
     case missingExamTitle
+    case pastExamDate
 }
 
 /// Guarda os campos da tela de criação e edição de um tema.
@@ -34,6 +35,10 @@ final class ThemeFormViewModel {
     private(set) var examsList: [Exam] = []
 
     var isEditing: Bool { theme != nil }
+
+    var titleCharacterCount: Int {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).count
+    }
 
     /// Indica se o botão de salvar pode ser habilitado com os valores atuais.
     var canSave: Bool { (try? validate()) != nil }
@@ -96,25 +101,31 @@ final class ThemeFormViewModel {
         loadExams(from: savedTheme)
     }
 
-    /// Confere os campos e devolve o título do tema sem espaços nas pontas.
+    /// Valida o rascunho antes de alterar os objetos persistidos.
+    ///
+    /// Uma avaliação nova ou reagendada deve ter data a partir do início do dia local. Uma avaliação já salva pode manter sua data original, mesmo que ela tenha passado.
     private func validate() throws -> String {
-        let name = try Theme.validate(title: title, helpLevel: helpLevel)
+        let name = try Theme.validate(title: title, helpLevel: helpLevel, existingTitle: theme?.title)
         if colorKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             throw ThemeFormError.missingColor
         }
 
         if includesExams {
             if examsList.isEmpty { throw ThemeFormError.missingExam }
+            let today = Calendar.current.startOfDay(for: .now)
             for exam in examsList {
                 if exam.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     throw ThemeFormError.missingExamTitle
+                }
+                if exam.date < today && exam.date != originals[exam]?.date {
+                    throw ThemeFormError.pastExamDate
                 }
             }
         }
         return name
     }
 
-    // Exam é uma classe. Copiamos nome e data para que digitar e cancelar preserve o original.
+    /// Cria cópias editáveis das avaliações e guarda a correspondência com os objetos persistidos. Assim, cancelar descarta o rascunho e salvar atualiza as avaliações existentes com a mesma identidade.
     private func loadExams(from theme: Theme) {
         examsList = []
         originals = [:]

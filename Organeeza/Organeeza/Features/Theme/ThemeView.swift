@@ -16,6 +16,8 @@ struct ThemeView: View {
 
     @State private var themeToDelete: Theme?
     @State private var showsDeleteError = false
+    @ScaledMetric(relativeTo: .footnote) private var minimumFolderWidth: CGFloat = 130
+    @ScaledMetric(relativeTo: .footnote) private var maximumFolderWidth: CGFloat = 166
 
     var body: some View {
         ScrollView {
@@ -53,10 +55,13 @@ struct ThemeView: View {
                         .padding(.top, 2)
                 }
 
-                VStack {
-                    // pastas
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: minimumFolderWidth, maximum: maximumFolderWidth), spacing: 12)],
+                    alignment: .leading,
+                    spacing: 16
+                ) {
                     ForEach(themes) { theme in
-                        Button(theme.title) {
+                        FolderButton(title: theme.title, colorKey: theme.colorKey) {
                             coordinator.push(.themeDetail(theme))
                         }
                         .contextMenu {
@@ -66,10 +71,10 @@ struct ThemeView: View {
                             }
                         }
                     }
-                    if showsDeleteError {
-                        Text("Não foi possível excluir o tema.")
-                            .foregroundStyle(.red)
-                    }
+                }
+                if showsDeleteError {
+                    Text("Não foi possível excluir o tema.")
+                        .foregroundStyle(.red)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -38,6 +38,44 @@ struct ThemeFormViewModelTests {
         #expect(themes.isEmpty)
     }
 
+    @Test func rejectsYesterdayAndAcceptsStartOfToday() throws {
+        let today = Calendar.current.startOfDay(for: .now)
+        let form = ThemeFormViewModel(repository: repository)
+        form.title = "Física"
+        form.colorKey = "LightCyan"
+        form.setIncludesExams(true)
+        let exam = try #require(form.examsList.first)
+        exam.title = "P1"
+        exam.date = today.addingTimeInterval(-1)
+        #expect(!form.canSave)
+        #expect(throws: ThemeFormError.pastExamDate) { try form.save() }
+
+        exam.date = today
+        try form.save()
+        #expect(try repository.fetchAll().first?.exams.first?.date == today)
+    }
+
+    @Test func editsThemeWithoutRewritingHistoricalData() throws {
+        let yesterday = Calendar.current.startOfDay(for: .now).addingTimeInterval(-1)
+        let exam = Exam(title: "P1", date: yesterday)
+        let theme = try Theme(title: "Física", helpLevel: 1, colorKey: "LightCyan", exams: [exam])
+        let legacyTitle = String(repeating: "x", count: 80)
+        theme.title = legacyTitle
+        try repository.add(theme)
+        let form = ThemeFormViewModel(repository: repository, theme: theme)
+        form.helpLevel = 4
+        try form.save()
+        #expect(theme.title == legacyTitle)
+        #expect(exam.date == yesterday)
+
+        let row = try #require(form.examsList.first)
+        row.date = yesterday.addingTimeInterval(-86400)
+        #expect(throws: ThemeFormError.pastExamDate) { try form.save() }
+        row.date = yesterday
+        form.title = String(repeating: "y", count: 61)
+        #expect(throws: ThemeError.titleTooLong) { try form.save() }
+    }
+
     @Test func toggleRetainsDraftAndOnlySavesEnabledExams() throws {
         let form = ThemeFormViewModel(repository: repository)
         

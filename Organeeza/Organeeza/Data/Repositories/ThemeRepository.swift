@@ -11,43 +11,15 @@ enum ThemeRepositoryError: Error {
     case examNotFound
 }
 
-/// Um Repository centraliza o cadastro e a consulta de temas de estudo no SwiftData.
+/// Persiste temas e suas avaliações no SwiftData.
 ///
-/// A ViewModel deve usar este repositório para salvar e buscar instâncias de
-/// ``Theme``. O repositório recebe um `ModelContext` e cuida das
-/// operações de persistência, como inserir um tema e executar uma busca.
-///
-/// ## Como usar o Repository em uma ViewModel
-///
-/// A `ThemeViewModel` recebe o `ThemeRepository` no `init` e o guarda
-/// para consultar e cadastrar temas ao longo do uso da tela.
-///
-/// Quando a tela abre, ela chama `loadThemes()`. A ViewModel usa
-/// `repository.fetchAll()` para buscar os temas salvos e atribui o
-/// resultado à propriedade `themes`, que a tela lê para montar a lista.
-///
-/// Quando o estudante cadastra um tema, `addTheme(_:)` usa
-/// `repository.add(_:)` para salvá-lo. Após o salvamento, a ViewModel chama
-/// `loadThemes()` novamente para incluir o novo tema na lista exibida.
+/// Ao editar um tema, as avaliações que saem da relação são excluídas na mesma transação.
+/// Ao excluir o tema inteiro, o SwiftData remove suas avaliações pela regra de cascata.
 ///
 /// ```swift
-///
-///     private let repository: ThemeRepository
-///     private(set) var themes: [Theme] = []
-///
-///     init(repository: ThemeRepository) {
-///         self.repository = repository
-///     }
-///
-///     func loadThemes() throws {
-///         themes = try repository.fetchAll()
-///     }
-///
-///     func addTheme(_ theme: Theme) throws {
-///         try repository.add(theme)
-///         try loadThemes()
-///     }
-///
+/// let repository = ThemeRepository(context: context)
+/// let theme = try Theme(title: "Física", helpLevel: 3, colorKey: "LightCyan")
+/// try repository.add(theme)
 /// ```
 struct ThemeRepository {
     private let context: ModelContext

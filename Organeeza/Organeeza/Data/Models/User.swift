@@ -49,6 +49,10 @@ final class User {
         self.availableMinutesPerDay = availableMinutesPerDay
     }
     
+    /// Valida o perfil tanto no cadastro quanto na edição. O nome deve ter de 1 a 100 caracteres após remover espaços e quebras de linha das pontas.
+    ///
+    /// - Returns: O nome normalizado para gravação.
+    /// - Throws: ``UserError`` se o nome for inválido, se houver menos de um dia de estudo ou se a disponibilidade diária estiver fora de 1 a 1.439 minutos.
     static func validate(name: String, studyDayCount: Int, availableMinutesPerDay: Int) throws -> String {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {

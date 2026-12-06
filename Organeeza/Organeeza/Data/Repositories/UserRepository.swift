@@ -13,7 +13,7 @@ enum UserRepositoryError: Error {
 }
 
 /// Centraliza a criação, a consulta e o salvamento do perfil local do estudante.
-/// A ViewModel altera os dados do perfil carregado e chama `save()` para gravá-los.
+/// A criação admite um único perfil. Na edição, o repositório valida os dados antes de alterar o perfil carregado e salva os campos junto com a chave do avatar.
 struct UserRepository {
     private let context: ModelContext
     

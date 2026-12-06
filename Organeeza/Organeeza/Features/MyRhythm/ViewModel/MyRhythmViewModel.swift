@@ -61,17 +61,21 @@ final class MyRhythmViewModel {
 
     /// Data da próxima avaliação do tema (ou nil, se não tiver).
     func nextExamDate(of theme: Theme) -> Date? {
-        theme.exams.map(\.date).filter { $0 >= .now }.min()
+        let today = Calendar.current.startOfDay(for: .now)
+        return theme.exams.map(\.date).filter { $0 >= today }.min()
     }
 
     /// Texto embaixo do nome do tema.
     func subtitle(for theme: Theme) -> String {
         guard let date = nextExamDate(of: theme) else { return "Sem avaliações" }
-        let days = Calendar.current.dateComponents([.day], from: .now, to: date).day ?? 0
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: date)).day ?? 0
         return days == 0 ? "Prova hoje" : "Prova em \(days) dias"
     }
 
-    /// Tempo sugerido para o tema: o total dividido pelo peso da dificuldade.
+    /// Calcula a parcela do tempo de todo o período destinada ao tema, em minutos.
+    ///
+    /// Multiplica ``totalMinutes`` pelo nível de ajuda do tema e divide pela soma dos níveis dos temas carregados. A divisão inteira descarta a fração de minuto de cada tema, de modo que a soma das sugestões pode ficar abaixo do total. Se a soma dos níveis for zero, retorna zero.
     func suggestedMinutes(for theme: Theme) -> Int {
         let totalWeight = themes.reduce(0) { $0 + $1.helpLevel }
         guard totalWeight > 0 else { return 0 }

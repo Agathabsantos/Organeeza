@@ -64,11 +64,17 @@ struct ThemeFormFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            FormTextField(
-                label: "Nome do tema",
-                placeholder: "Insira o nome do seu tema",
-                text: $formViewModel.title
-            )
+            VStack(alignment: .trailing, spacing: 4) {
+                FormTextField(
+                    label: "Nome do tema",
+                    placeholder: "Insira o nome do seu tema",
+                    text: $formViewModel.title
+                )
+                Text("\(formViewModel.titleCharacterCount)/\(Theme.maxTitleLength) caracteres")
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(formViewModel.titleCharacterCount > Theme.maxTitleLength ? Color.red : .secondary)
+            }
 
             FormExamsCard(formViewModel: formViewModel)
 

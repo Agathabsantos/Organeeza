@@ -25,7 +25,9 @@ final class Coordinator {
         path.append(route)
     }
     
-    /// Volta uma tela
+    /// Remove a última rota da pilha.
+    ///
+    /// - Precondition: A pilha deve conter pelo menos uma rota.
     func pop(){
         path.removeLast()
     }

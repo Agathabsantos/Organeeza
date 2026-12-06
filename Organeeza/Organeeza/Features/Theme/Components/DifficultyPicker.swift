@@ -52,6 +52,13 @@ struct DifficultyPicker: View {
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 58)
+                    .overlay {
+                        if selection == level {
+                            RoundedRectangle(cornerRadius: 14)
+                                .strokeBorder(Color("ButtonColor"), lineWidth: 2)
+                                .padding(3)
+                        }
+                    }
                     .contentShape(.rect)
                 }
 
