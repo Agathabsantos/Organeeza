@@ -74,10 +74,11 @@ final class Coordinator {
     
     /// Devolve a tela de cada rota.
     @ViewBuilder
-    func view(for route: Route) -> some View {
+    func view(for route: Route, repository: ThemeRepository) -> some View {
         switch route {
         case .themeDetail(let theme):
-            ThemeDetailView(theme: theme)
+            let form = ThemeFormViewModel(repository: repository, theme: theme)
+            ThemeDetailView(formViewModel: form)
         }
     }
     

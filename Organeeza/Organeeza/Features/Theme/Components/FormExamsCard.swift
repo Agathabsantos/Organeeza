@@ -7,35 +7,33 @@
 
 
 import SwiftUI
-
-/// Avaliação ou demanda sendo preenchida no formulário (ainda não salva).
-struct ExamDraft: Identifiable {
-    let id = UUID()
-    var name = ""
-    var date = Date()
-}
+import SwiftData
 
 /// Card com o toggle "Possui avaliações ou demandas" e a lista de avaliações.
 struct FormExamsCard: View {
-    @Binding var hasExams: Bool
-    @Binding var exams: [ExamDraft]
+    let formViewModel: ThemeFormViewModel
     @Environment(\.formStyle) private var formStyle
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Toggle
-            Toggle("Possui avaliações ou demandas", isOn: $hasExams)
+            Toggle("Possui avaliações ou demandas", isOn: Binding(
+                get: { formViewModel.includesExams },
+                set: { formViewModel.setIncludesExams($0) }
+            ))
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Color("LabelColor"))
                 .tint(Color("ToggleActiveColor"))
 
             // Lista (só aparece com o toggle ligado)
-            if hasExams {
-                ForEach($exams) { $exam in
+            if formViewModel.includesExams {
+                ForEach(formViewModel.examsList) { exam in
+                    @Bindable var row = exam
+
                     HStack {
                         TextField(
                             "",
-                            text: $exam.name,
+                            text: $row.title,
                             prompt: Text("Insira o nome")
                                 .foregroundStyle(Color("InsertAvaliationPlaceholder"))
                                 .font(.callout)
@@ -46,7 +44,7 @@ struct FormExamsCard: View {
                         .fontWeight(.semibold)
                         
 
-                        DatePicker("Data", selection: $exam.date, displayedComponents: .date)
+                        DatePicker("Data", selection: $row.date, displayedComponents: .date)
                             .labelsHidden()
                             .tint(Color("DatePickerColor"))
                     }
@@ -54,7 +52,7 @@ struct FormExamsCard: View {
 
                 // Adicionar nova avaliação
                 Button {
-                    exams.append(ExamDraft())
+                    formViewModel.addExam()
                 } label: {
                     Label("Adicionar avaliação ou demanda", systemImage: "plus")
                         .font(.callout)
@@ -64,25 +62,26 @@ struct FormExamsCard: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, hasExams ? 16 : 0)
+        .padding(.vertical, formViewModel.includesExams ? 16 : 0)
         .frame(minHeight: 40)
         .background(formStyle.fieldColor)
-        .clipShape(.rect(cornerRadius: hasExams ? 20 : 20))
+        .clipShape(.rect(cornerRadius: 20))
         .overlay(
-            RoundedRectangle(cornerRadius: hasExams ? 20 : 20)
+            RoundedRectangle(cornerRadius: 20)
                 .stroke(formStyle.borderColor, lineWidth: 1)
         )
-        .animation(.default, value: hasExams)
+        .animation(.default, value: formViewModel.includesExams)
     }
 }
 
 #Preview {
-    VStack {
-        FormExamsCard(
-            hasExams: .constant(true),
-            exams: .constant([ExamDraft(name: "Avaliação 1"), ExamDraft()])
-        )
+    let container = try! ModelContainer(for: Theme.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let form = ThemeFormViewModel(repository: ThemeRepository(context: container.mainContext))
+    form.setIncludesExams(true)
+    form.examsList.first?.title = "Avaliação 1"
+
+    return FormExamsCard(formViewModel: form)
         .padding()
-    }
-    .background(Color("BackgroundColorView"))
+        .background(Color("BackgroundColorView"))
+        .modelContainer(container)
 }

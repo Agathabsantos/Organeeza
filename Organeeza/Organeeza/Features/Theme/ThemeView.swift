@@ -10,11 +10,12 @@ import SwiftData
 
 /// Tela inicial da aba Temas, com a lista de temas do usuário.
 struct ThemeView: View {
+    let themeViewModel: ThemeViewModel
     @Query private var themes: [Theme]
     @Environment(Coordinator.self) private var coordinator
 
-    /// Ordem escolhida no botão de filtro.
-    @State private var sortOrder = "Prioridade"
+    @State private var themeToDelete: Theme?
+    @State private var showsDeleteError = false
 
     var body: some View {
         ScrollView {
@@ -34,14 +35,6 @@ struct ThemeView: View {
                         HStack(spacing: 20) {
                             Button("Novo tema", systemImage: "plus") {
                                 coordinator.present(.newTheme)
-                            }
-
-                            Menu("Ordenar", systemImage: "line.3.horizontal.decrease") {
-                                Picker("Ordenar por", selection: $sortOrder) {
-                                    Text("Prioridade").tag("Prioridade")
-                                    Text("Nome").tag("Nome")
-                                    Text("Data da prova").tag("Data da prova")
-                                }
                             }
                         }
                         .labelStyle(.iconOnly)
@@ -66,6 +59,16 @@ struct ThemeView: View {
                         Button(theme.title) {
                             coordinator.push(.themeDetail(theme))
                         }
+                        .contextMenu {
+                            Button("Excluir", role: .destructive) {
+                                showsDeleteError = false
+                                themeToDelete = theme
+                            }
+                        }
+                    }
+                    if showsDeleteError {
+                        Text("Não foi possível excluir o tema.")
+                            .foregroundStyle(.red)
                     }
                 }
             }
@@ -75,13 +78,23 @@ struct ThemeView: View {
         }
         .background(Color("BackgroundColorView"))
         .toolbar(.hidden, for: .navigationBar)
+        .alert(item: $themeToDelete) { theme in
+            Alert(title: Text("Excluir \(theme.title)?"),
+                message: Text("As avaliações desse tema também serão excluídas."),
+                primaryButton: .destructive(Text("Excluir")) {
+                    do {
+                        try themeViewModel.delete(theme: theme)
+                    } catch {
+                        showsDeleteError = true
+                    }
+                },
+                secondaryButton: .cancel(Text("Cancelar"))
+            )
+        }
     }
 }
 
 #Preview {
-    NavigationStack {
-        ThemeView()
-    }
-    .environment(Coordinator())
-    .modelContainer(for: Theme.self, inMemory: true)
+    ThemeCoordinatorView()
+        .modelContainer(for: Theme.self, inMemory: true)
 }
