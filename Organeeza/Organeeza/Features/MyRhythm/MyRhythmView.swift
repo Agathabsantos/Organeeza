@@ -12,10 +12,21 @@ import SwiftData
 struct MyRhythmView: View {
     @Environment(\.modelContext) private var modelContext
     @State var viewModel: MyRhythmViewModel
+    @State private var coordinator = Coordinator()
     /// Controla a sheet "Editar meu Ritmo".
     @State private var isShowingEditProfile = false
 
     var body: some View {
+        NavigationStack(path: $coordinator.path) {
+            dashboard
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Route.self) { route in
+                    coordinator.view(for: route, repository: ThemeRepository(context: modelContext))
+                }
+        }
+    }
+
+    private var dashboard: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // Header
@@ -69,13 +80,17 @@ struct MyRhythmView: View {
                     ForEach(viewModel.sortedThemes) { theme in
                         let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
                         let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
-                        ThemeProgressCard(
-                            title: theme.title,
-                            subtitle: viewModel.subtitle(for: theme),
-                            suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
-                            progress: viewModel.progress(for: theme),
-                            color: theme.colorKey
-                        )
+                        NavigationLink(value: Route.themeDetail(theme)) {
+                            ThemeProgressCard(
+                                title: theme.title,
+                                subtitle: viewModel.subtitle(for: theme),
+                                suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
+                                progress: viewModel.progress(for: theme),
+                                color: theme.colorKey
+                            )
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
