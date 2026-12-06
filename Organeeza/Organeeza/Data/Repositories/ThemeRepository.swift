@@ -76,8 +76,9 @@ struct ThemeRepository {
     /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
     ///  > Attention: Deletar um tema deleta as avaliações vinculadas a ele, pois estão configuradas como uma relação de cascata
     func delete(theme: Theme) throws {
-        context.delete(theme)
-        try save()
+        try context.transaction {
+            context.delete(theme)
+        }
     }
     
     /// Remove uma avaliação existente de um tema

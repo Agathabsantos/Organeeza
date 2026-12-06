@@ -49,7 +49,7 @@ struct ThemeDetailView: View {
                 // Conteúdo da aba escolhida
                 switch selectedTab {
                 case .theme:
-                    ThemeFormFields(formViewModel: formViewModel)
+                    ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
 
                 case .chronometer:
                     Spacer()

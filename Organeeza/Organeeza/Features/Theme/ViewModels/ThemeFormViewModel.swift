@@ -35,6 +35,7 @@ final class ThemeFormViewModel {
     private(set) var examsList: [Exam] = []
 
     var isEditing: Bool { theme != nil }
+    var savedTitle: String? { theme?.title }
 
     var titleCharacterCount: Int {
         title.trimmingCharacters(in: .whitespacesAndNewlines).count
@@ -75,6 +76,12 @@ final class ThemeFormViewModel {
     func removeExam(_ exam: Exam) {
         examsList.removeAll { $0 == exam }
         originals[exam] = nil
+    }
+
+    func delete() throws {
+        guard let theme else { return }
+        try repository.delete(theme: theme)
+        self.theme = nil
     }
 
     /// Cria o tema ou atualiza o que foi aberto. Com o toggle desligado, salva sem avaliações.

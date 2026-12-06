@@ -21,7 +21,7 @@ struct ThemeFormView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                ThemeFormFields(formViewModel: formViewModel)
+                ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
                     .padding(.horizontal, 24)
                     .padding(.vertical, 16)
             }
@@ -61,6 +61,9 @@ struct ThemeFormView: View {
 /// Campos usados no cadastro e na edição do tema selecionado.
 struct ThemeFormFields: View {
     @Bindable var formViewModel: ThemeFormViewModel
+    let onDeleted: () -> Void
+    @State private var confirmsDeletion = false
+    @State private var showsDeleteError = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -102,6 +105,34 @@ struct ThemeFormFields: View {
                     .foregroundStyle(Color("LabelColor"))
 
                 ThemeColorPicker(selection: $formViewModel.colorKey)
+            }
+
+            if let savedTitle = formViewModel.savedTitle {
+                Button(role: .destructive) {
+                    confirmsDeletion = true
+                } label: {
+                    Label("Excluir tema", systemImage: "trash")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .alert("Excluir “\(savedTitle)”?", isPresented: $confirmsDeletion) {
+                    Button("Cancelar", role: .cancel) {}
+                    Button("Excluir tema", role: .destructive) {
+                        do {
+                            try formViewModel.delete()
+                            onDeleted()
+                        } catch {
+                            showsDeleteError = true
+                        }
+                    }
+                } message: {
+                    Text("As avaliações vinculadas também serão excluídas. Essa ação é permanente.")
+                }
+                if showsDeleteError {
+                    Text("Não foi possível excluir o tema. Tente novamente.")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
             }
         }
     }

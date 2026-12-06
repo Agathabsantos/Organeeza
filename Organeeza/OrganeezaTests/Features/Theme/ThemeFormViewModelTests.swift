@@ -15,6 +15,23 @@ struct ThemeFormViewModelTests {
         repository = ThemeRepository(context: ModelContext(container))
     }
 
+    @Test func deletesSavedThemeAndItsExamsWithAnInvalidDraft() throws {
+        let exam = Exam(title: "P1", date: .now)
+        let theme = try Theme(title: "Física", helpLevel: 2, colorKey: "LightCyan", exams: [exam])
+        try repository.add(theme)
+        let form = ThemeFormViewModel(repository: repository, theme: theme)
+        form.title = ""
+
+        #expect(form.savedTitle == "Física")
+        #expect(!form.canSave)
+        try form.delete()
+
+        let reader = ModelContext(container)
+        #expect(try reader.fetchCount(FetchDescriptor<Theme>()) == 0)
+        #expect(try reader.fetchCount(FetchDescriptor<Exam>()) == 0)
+        #expect(!form.isEditing)
+    }
+
     @Test func invalidTitleLeavesStoreEmpty() throws {
         let form = ThemeFormViewModel(repository: repository)
         form.title = "   "
