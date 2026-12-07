@@ -493,6 +493,6 @@ struct StudyCalculator {
             themes: recommendations
         )
     }
-
+    
     
 }

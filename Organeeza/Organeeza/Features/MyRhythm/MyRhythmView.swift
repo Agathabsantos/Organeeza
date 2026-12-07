@@ -38,7 +38,7 @@ struct MyRhythmView: View {
                     Text("Meu Ritmo")
                         .font(.system(size: 34, weight: .bold))
                         .foregroundStyle(Color("ViewTitleColor"))
-                    Text("Acompanhe seu ritmo")
+                    Text("Acompanhe seu ritmo de estudos")
                         .font(.system(size: 15))
                         .foregroundStyle(Color("ViewSubtitleColor"))
                 }

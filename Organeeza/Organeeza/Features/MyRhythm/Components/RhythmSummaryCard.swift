@@ -34,10 +34,10 @@ struct RhythmSummaryCard: View {
             // Ritmo da semana
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("Seu ritmo em")
+                    Text("Ritmo de estudo:")
                         .font(.system(size: 19, weight: .semibold))
                     Text("\(days) dias")
-                        .font(.system(size: 17))
+                        .font(.system(size: 18))
                 }
                 .foregroundStyle(Color("TitleCard"))
 
