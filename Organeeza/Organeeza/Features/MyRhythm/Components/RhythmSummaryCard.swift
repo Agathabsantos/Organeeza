@@ -78,9 +78,9 @@ struct RhythmSummaryCard: View {
             Button(action: onEdit) {
                 Image(systemName: "pencil")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color("ButtonTextColor"))
+                    .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
-                    .background(Color("ButtonColor"), in: .circle)
+                    .background(Color("LightTerracota"), in: .circle)
             }
             .accessibilityLabel("Editar meu ritmo")
             .padding(18)
