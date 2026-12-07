@@ -13,7 +13,7 @@ struct AppTabView: View {
     
     var body: some View {
         TabView {
-            Tab("Temas", systemImage: "target"){
+            Tab("Temas", systemImage: "list.clipboard.fill"){
                 ThemeCoordinatorView()
             }
             Tab("Meu ritmo", systemImage: "waveform.path.ecg") {

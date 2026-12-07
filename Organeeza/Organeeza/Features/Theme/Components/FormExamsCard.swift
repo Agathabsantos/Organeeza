@@ -13,6 +13,14 @@ import SwiftData
 struct FormExamsCard: View {
     let formViewModel: ThemeFormViewModel
     @Environment(\.formStyle) private var formStyle
+    @ScaledMetric(relativeTo: .body) private var dateFieldWidth = 100.0
+
+    private static let shortDate = Date.VerbatimFormatStyle(
+        format: "\(day: .twoDigits)/\(month: .twoDigits)/\(year: .twoDigits)",
+        locale: Locale(identifier: "pt_BR"),
+        timeZone: .autoupdatingCurrent,
+        calendar: Calendar(identifier: .gregorian)
+    )
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -42,21 +50,41 @@ struct FormExamsCard: View {
                         .foregroundStyle(Color("AvaliationTextColor"))
                         .font(.callout)
                         .fontWeight(.semibold)
-
+                        
+                        
                         let today = Calendar.current.startOfDay(for: .now)
                         if row.date < today {
                             VStack(alignment: .trailing) {
-                                Text(row.date, format: .dateTime.day().month().year())
+                                Text(row.date.formatted(Self.shortDate))
                                 Button("Reagendar") { row.date = today }
                             }
                             .font(.caption)
                         } else {
-                            DatePicker("Data", selection: $row.date, in: today..., displayedComponents: .date)
+                            DatePicker("Data da avaliação", selection: $row.date, in: today..., displayedComponents: .date)
+                                .datePickerStyle(.compact)
                                 .labelsHidden()
-                                .tint(Color("DatePickerColor"))
+                                .tint(Color("ToggleActiveColor"))
+                                .frame(width: dateFieldWidth)
+                                .clipped()
+                                .contentShape(Rectangle())
+                                .overlay {
+                                    // O toque passa pelo texto e chega ao seletor nativo.
+                                    Text(row.date.formatted(Self.shortDate))
+                                        .monospacedDigit()
+                                        .foregroundStyle(Color("LabelColor"))
+                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                        .background(Color("DatePickerColor"), in: Capsule())
+                                        .background(formStyle.fieldColor)
+                                        .background(Color("BackgroundColorView"))
+                                        .accessibilityHidden(true)
+                                        .allowsHitTesting(false)
+                                }
                         }
+                        
                     }
+    
                 }
+                
 
                 // Adicionar nova avaliação
                 Button {
