@@ -30,10 +30,21 @@ enum ThemeError: LocalizedError {
 final class Theme {
     nonisolated static let maxTitleLength = 60
 
+    var id: UUID
     var title: String
     var helpLevel: Int
     var colorKey: String
     var isPriority: Bool
+    
+    // MARK: - Estado do cronômetro
+    /// Tempo acumulado antes das pausas, em segundos.
+    var timerAccumulatedTime: TimeInterval? = 0
+
+    /// Data e horário em que o trecho atual começou. Se for nil, o cronômetro está pausado.
+    var timerStartedAt: Date?
+
+    /// Duração recomendada para a sessão, em segundos.
+    var timerPlannedDuration: TimeInterval?
     
     /// A lista de avaliações vinculadas ao tema.
     ///
@@ -57,7 +68,8 @@ final class Theme {
     ///  > Important: O nível de ajuda aceita qualquer valor inteiro, mas a regra impõe que seu valor deve ser entre 1 e 5.
     ///  - colorKey: Nome da cor escolhida pelo usuário para o tema
     ///  - exams: Lista de avaliações, caso o usuário não tenha avaliações a lista fica vazia. []
-    init(title: String, helpLevel: Int, colorKey: String, exams: [Exam] = [], isPriority: Bool = false) throws {
+    init(id: UUID = UUID(), title: String, helpLevel: Int, colorKey: String, exams: [Exam] = [], isPriority: Bool = false) throws {
+        self.id = id
         self.title = try Self.validate(title: title, helpLevel: helpLevel)
         self.helpLevel = helpLevel
         self.colorKey = colorKey

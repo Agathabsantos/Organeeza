@@ -131,7 +131,7 @@ struct StudyCalculatorTests {
             calculator.calculatePriority(
                 helpLevel: 3,
                 examDates: [makeDate(day: 5)],
-                isManuallyPriorized: true,
+                isManuallyPrioritized: true,
                 todaysDate: makeDate(day: 1),
                 calendar: testCalendar
             )
@@ -150,7 +150,7 @@ struct StudyCalculatorTests {
         let result = calculator.calculatePriority(
             helpLevel: 6,
             examDates: [],
-            isManuallyPriorized: false,
+            isManuallyPrioritized: false,
             todaysDate: makeDate(day: 1),
             calendar: testCalendar
         )

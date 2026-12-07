@@ -14,6 +14,7 @@ struct ChronometerView: View {
     let color: String
     let timerViewModel: TimerViewModel
     let saveStudySession: (TimeInterval) throws -> Void
+    let saveTimerState: (TimeInterval, Date?, TimeInterval) throws -> Void
     
     // MARK: - Sheets e alertas
     
@@ -34,6 +35,18 @@ struct ChronometerView: View {
         let seconds = totalSeconds % 60
         
         return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+    }
+    
+    private func persistTimerState() {
+        do {
+            try saveTimerState(
+                timerViewModel.accumulatedTime,
+                timerViewModel.startedAt,
+                timerViewModel.plannedDuration
+            )
+        } catch {
+            showsSessionSaveError = true
+        }
     }
     
     // MARK: - Tela
@@ -79,8 +92,10 @@ struct ChronometerView: View {
                     ) {
                         if timerViewModel.isRunning {
                             timerViewModel.pause()
+                            persistTimerState()
                         } else {
                             timerViewModel.start()
+                            persistTimerState()
                         }
                     }
                 }
@@ -88,6 +103,7 @@ struct ChronometerView: View {
                 VStack(spacing: 16) {
                     PrimaryButton(title: "Iniciar") {
                         timerViewModel.start()
+                        persistTimerState()
                     }
                     
                     SecondaryButton(title: "Inserir tempo manualmente") {
@@ -128,16 +144,12 @@ struct ChronometerView: View {
         timerViewModel.pause()
         do {
             try saveStudySession(timerViewModel.elapsedTime())
-            timerViewModel.reset()
+            
+            timerViewModel.completeSession()
+            persistTimerState()
         } catch {
             showsSessionSaveError = true
         }
     }
-}
-
-#Preview {
-    ChronometerView(color: "LightCyan", timerViewModel: TimerViewModel(plannedDuration: 1439 * 60)) { _ in }
-        .padding(24)
-        .frame(maxHeight: .infinity)
-        .background(Color("BackgroundColorView"))
+    
 }

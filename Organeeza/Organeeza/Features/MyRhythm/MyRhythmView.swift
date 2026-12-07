@@ -21,7 +21,11 @@ struct MyRhythmView: View {
             dashboard
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
-                    coordinator.view(for: route, repository: ThemeRepository(context: modelContext))
+                    switch route {
+                        case .themeDetail(let theme):
+                            coordinator.view(for: route, repository: ThemeRepository(context: modelContext), recommendedMinutes: viewModel.suggestedMinutes(for: theme)
+                            )
+                        }
                 }
         }
     }

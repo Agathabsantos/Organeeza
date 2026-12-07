@@ -8,11 +8,10 @@
 
 import Foundation
 
-// MARK: - Dados de entrada de cada tema
-
-/// Informações de um tema necessárias para realizar a recomendação.
+/// Representa os dados de um tema necessários para gerar uma recomendação de planejamento.
+///
+/// Contém somente as informações utilizadas pela calculadora, evitando que ela dependa diretamente das entidades do banco.
 struct ThemePlanningInput: Identifiable, Equatable {
-
     let id: UUID
     let title: String
     let helpLevel: Int
@@ -22,9 +21,9 @@ struct ThemePlanningInput: Identifiable, Equatable {
 }
 
 
-// MARK: - Recomendação individual de cada tema
-
-/// Resultado do cálculo realizado para um tema.
+/// Representa a recomendação individual gerada para cada tema.
+///
+/// Reúne sua posição na classificação, pontuação de prioridade, composição dos pesos e quantidade de minutos recomendada.
 struct ThemeRecommendation: Identifiable, Equatable {
 
     let id: UUID
@@ -48,9 +47,8 @@ struct ThemeRecommendation: Identifiable, Equatable {
 }
 
 
-// MARK: - Resultado completo da recomendação
+/// Representa o resultado completo de um planejamento.
 
-/// Reúne todas as recomendações produzidas pela calculadora.
 struct StudyPlanFeedback: Equatable {
 
     let totalAvailableMinutes: Int

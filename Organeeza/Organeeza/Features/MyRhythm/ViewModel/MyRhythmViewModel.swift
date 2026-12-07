@@ -13,23 +13,37 @@ import Observation
 final class MyRhythmViewModel {
     private let userRepository: UserRepository
     private let themeRepository: ThemeRepository
+    private let generateStudyPlanUseCase: GenerateStudyPlanUseCase
+
     
     /// Dados carregados do banco.
     private(set) var user: User?
     private(set) var themes: [Theme] = []
+    private(set) var studyPlan: StudyPlanFeedback?
 
     /// Ordem escolhida no filtro.
     var sortOrder = "Prioridade"
 
-    init(userRepository: UserRepository, themeRepository: ThemeRepository) {
+    init(userRepository: UserRepository, themeRepository: ThemeRepository, generateStudyPlanUseCase: GenerateStudyPlanUseCase = GenerateStudyPlanUseCase()) {
         self.userRepository = userRepository
         self.themeRepository = themeRepository
+        self.generateStudyPlanUseCase = generateStudyPlanUseCase
     }
     
     /// Busca o usuário e os temas salvos.
     func load() throws {
         user = try userRepository.fetchProfile()
         themes = try themeRepository.fetchAll()
+
+        guard let user else {
+            studyPlan = nil
+            return
+        }
+        
+        studyPlan = generateStudyPlanUseCase.execute(
+            user: user,
+            themes: themes
+        )
     }
     
     // MARK: - Dados do card de resumo
@@ -69,18 +83,32 @@ final class MyRhythmViewModel {
     var sortedThemes: [Theme] {
         switch sortOrder {
         case "Nome":
-            themes.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            return themes.sorted {
+                $0.title.localizedStandardCompare($1.title) == .orderedAscending
+            }
+
         case "Data da prova":
-            themes.sorted { (nextExamDate(of: $0) ?? .distantFuture) < (nextExamDate(of: $1) ?? .distantFuture) }
-        default: // Prioridade: mais difícil primeiro
-            themes.sorted { $0.helpLevel > $1.helpLevel }
+            return themes.sorted {
+                (nextExamDate(of: $0) ?? .distantFuture) <
+                (nextExamDate(of: $1) ?? .distantFuture)
+            }
+
+        default:
+            let ranks = Dictionary(
+                uniqueKeysWithValues: (studyPlan?.themes ?? []).map {
+                    ($0.id, $0.priorityRank)
+                }
+            )
+
+            return themes.sorted {
+                (ranks[$0.id] ?? Int.max) < (ranks[$1.id] ?? Int.max)
+            }
         }
     }
 
-    /// Data da próxima avaliação do tema (ou nil, se não tiver).
+    /// Data da próxima avaliação do tema
     func nextExamDate(of theme: Theme) -> Date? {
-        let today = Calendar.current.startOfDay(for: .now)
-        return theme.exams.map(\.date).filter { $0 >= today }.min()
+        studyPlan?.themes.first {$0.id == theme.id}?.nextExamDate
     }
 
     /// Texto embaixo do nome do tema.
@@ -106,10 +134,9 @@ final class MyRhythmViewModel {
     ///
     /// Multiplica ``totalMinutes`` pelo nível de ajuda do tema e divide pela soma dos níveis dos temas carregados. A divisão inteira descarta a fração de minuto de cada tema, de modo que a soma das sugestões pode ficar abaixo do total. Se a soma dos níveis for zero, retorna zero.
     func suggestedMinutes(for theme: Theme) -> Int {
-        let totalWeight = themes.reduce(0) { $0 + $1.helpLevel }
-        guard totalWeight > 0 else { return 0 }
-        return totalMinutes * theme.helpLevel / totalWeight
+        studyPlan?.themes.first{$0.id == theme.id}?.recommendedMinutes ?? 0
     }
+
     
     func progress(for theme: Theme) -> Double {
         let goal = suggestedMinutes(for: theme)
