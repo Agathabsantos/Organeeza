@@ -13,7 +13,7 @@ struct DifficultyPicker: View {
     @Environment(\.formStyle) private var formStyle
 
     /// Textos de cada nível, do mais fácil ao mais difícil.
-    private let options = [
+    static let options = [
         "Tiro de letra!",
         "Tenho um bom domínio",
         "Tenho algumas dúvidas",
@@ -23,7 +23,7 @@ struct DifficultyPicker: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(options.indices, id: \.self) { index in
+            ForEach(Self.options.indices, id: \.self) { index in
                 let level = index + 1
 
                 Button {
@@ -31,11 +31,13 @@ struct DifficultyPicker: View {
                 } label: {
                     HStack(spacing: 16) {
                         // Selecionado: carinha da abelha. Senão: bolinha.
-                        if selection == level {
-                            Image("BeeDifficultyFace")
+                        if let difficulty = DifficultyLevel(rawValue: level) {
+                            Image(difficulty.imageName)
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 44, height: 44)
+                                .accessibilityHidden(true)
+                        
                         } else {
                             Circle()
                                 .fill(Color("LightOrange"))
@@ -43,7 +45,7 @@ struct DifficultyPicker: View {
                                 .frame(width: 44, height: 44)
                         }
 
-                        Text(options[index])
+                        Text(Self.options[index])
                             .foregroundStyle(Color("LabelColor"))
                             .font(.callout)
                             .fontWeight(.medium)
@@ -63,7 +65,7 @@ struct DifficultyPicker: View {
                 }
 
                 // Linha divisória entre as opções
-                if level < options.count {
+                if level < Self.options.count {
                     Divider()
                         .overlay(Color("TextFieldColorBorderSheet"))
                 }

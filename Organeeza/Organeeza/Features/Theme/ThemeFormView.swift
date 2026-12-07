@@ -115,6 +115,7 @@ struct ThemeFormFields: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
+                .tint(Color("ToggleActiveColor"))
                 .alert("Excluir “\(savedTitle)”?", isPresented: $confirmsDeletion) {
                     Button("Cancelar", role: .cancel) {}
                     Button("Excluir tema", role: .destructive) {

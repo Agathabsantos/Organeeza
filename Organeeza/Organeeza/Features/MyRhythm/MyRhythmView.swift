@@ -104,22 +104,20 @@ struct MyRhythmView: View {
                         .accessibilityLabel("Ordenar")
                     }
 
-                    // Temas (dados de exemplo)
-                    VStack(spacing: 16) {
-                        ForEach(viewModel.sortedThemes) { theme in
-                            let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
-                            let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
-                            NavigationLink(value: Route.themeDetail(theme)) {
-                                ThemeProgressCard(
-                                    title: theme.title,
-                                    subtitle: viewModel.subtitle(for: theme),
-                                    suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
-                                    progress: viewModel.progress(for: theme),
-                                    color: theme.colorKey
-                                )
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
+                // Temas (dados de exemplo)
+                VStack(spacing: 16) {
+                    ForEach(viewModel.sortedThemes) { theme in
+                        let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
+                        let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
+                        NavigationLink(value: Route.themeDetail(theme)) {
+                            ThemeProgressCard(
+                                title: theme.title,
+                                subtitle: viewModel.subtitle(for: theme),
+                                suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
+                                progress: viewModel.progress(for: theme),
+                                helpLevel: theme.helpLevel
+                            )
+                            .contentShape(Rectangle())
                         }
                     }
                 }

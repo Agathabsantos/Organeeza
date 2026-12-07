@@ -20,7 +20,7 @@ final class TimerViewModel {
     private(set) var startedAt: Date?
     
     /// Meta de tempo atribuída a esta sessão, em segundos.
-    private(set) var plannedDuration: TimeInterval
+    var plannedDuration: TimeInterval
 
     init(plannedDuration: TimeInterval, accumulatedTime: TimeInterval = 0, startedAt: Date? = nil
     ) {
@@ -76,14 +76,5 @@ final class TimerViewModel {
     func reset() {
         startedAt = nil
         accumulatedTime = 0
-    }
-    
-    ///Recupera o tempo total estudado e desconta da duração planejada, para que sempre que o usuário encerre o cronômetro, ele apareça com o tempo total descontando o que o usuário já gastou. 
-    func completeSession() {
-        let studiedTime = elapsedTime()
-
-        plannedDuration = max(0, plannedDuration - studiedTime)
-
-        reset()
     }
 }

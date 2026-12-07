@@ -34,10 +34,10 @@ struct RhythmSummaryCard: View {
             // Ritmo da semana
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("Seu ritmo em")
+                    Text("Ritmo de estudo:")
                         .font(.system(size: 19, weight: .semibold))
                     Text("\(days) dias")
-                        .font(.system(size: 17))
+                        .font(.system(size: 18))
                 }
                 .foregroundStyle(Color("TitleCard"))
 
@@ -78,7 +78,7 @@ struct RhythmSummaryCard: View {
             Button(action: onEdit) {
                 Image(systemName: "pencil")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Color("CardButtonIconColor"))
+                    .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
                     .background(Color("LightTerracota"), in: .circle)
             }

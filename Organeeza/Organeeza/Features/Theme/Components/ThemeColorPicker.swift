@@ -13,31 +13,32 @@ struct ThemeColorPicker: View {
     @Binding var selection: String
     @Environment(\.formStyle) private var formStyle
 
-    /// Nomes das cores disponíveis nos Assets.
-    private let colors = [
-        "LightTerracota",
-        "LightYellow",
-        "LightOrange",
-        "LightGreen",
-        "LightCyan"
+    static let options: [(key: String, name: String)] = [
+        ("LightTerracota", "Terracota"),
+        ("LightYellow", "Amarelo"),
+        ("LightOrange", "Laranja"),
+        ("LightGreen", "Verde"),
+        ("LightCyan", "Ciano")
     ]
 
     var body: some View {
         HStack {
-            ForEach(colors, id: \.self) { color in
+            ForEach(Self.options, id: \.key) { color in
                 Button {
-                    selection = color
+                    selection = color.key
                 } label: {
                     Circle()
-                        .fill(Color(color))
+                        .fill(Color(color.key))
                         .frame(width: 36, height: 36)
                         // Contorno na cor escolhida
                         .overlay(
                             Circle()
-                                .stroke(Color("LabelColor"), lineWidth: selection == color ? 3 : 0)
+                                .stroke(Color("LabelColor"), lineWidth: selection == color.key ? 3 : 0)
                                 .padding(-5)
                         )
                 }
+                .accessibilityLabel(color.name)
+                .accessibilityAddTraits(selection == color.key ? .isSelected : [])
                 .frame(maxWidth: .infinity)
             }
         }

@@ -49,13 +49,17 @@ final class ThemeFormViewModel {
         self.repository = repository
         self.theme = theme
 
-        if let theme {
-            title = theme.title
-            helpLevel = theme.helpLevel
-            colorKey = theme.colorKey
-            includesExams = theme.hasExam
-            loadExams(from: theme)
-        }
+        reloadSavedTheme()
+    }
+
+    /// Recria o rascunho a partir do tema salvo, inclusive as cópias das avaliações.
+    func reloadSavedTheme() {
+        guard let theme else { return }
+        title = theme.title
+        helpLevel = theme.helpLevel
+        colorKey = theme.colorKey
+        includesExams = theme.hasExam
+        loadExams(from: theme)
     }
 
     /// Ao ligar o toggle, abre a primeira linha. Ao desligar, mantém o que foi digitado
@@ -76,6 +80,9 @@ final class ThemeFormViewModel {
     func removeExam(_ exam: Exam) {
         examsList.removeAll { $0 == exam }
         originals[exam] = nil
+        if examsList.isEmpty {
+            setIncludesExams(false)
+        }
     }
 
     func delete() throws {

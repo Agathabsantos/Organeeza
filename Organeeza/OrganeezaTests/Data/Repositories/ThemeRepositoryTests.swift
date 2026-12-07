@@ -58,6 +58,28 @@ struct ThemeRepositoryTests {
         #expect(savedCalculus.studySessions.first?.duration == 480)
     }
     
+    @Test func manualTimeReducesTheTimerBalanceAcrossReopens() throws {
+        let physics = themeWithExam
+        let recommendation = 14 * 60 + 40
+        try repository.add(physics)
+        try repository.addStudySession(to: physics, duration: (2 * 60 + 10) * 60)
+
+        let reader = ModelContext(container)
+        let saved = try #require(reader.fetch(FetchDescriptor<Theme>()).first)
+        #expect(saved.remainingStudyBudget(recommendedMinutes: recommendation) == (12 * 60 + 30) * 60)
+
+        try repository.saveTimerState(for: physics, accumulatedTime: 90, startedAt: nil)
+        try repository.addStudySession(to: physics, duration: 60)
+        #expect(physics.timerAccumulatedTime == 90)
+        try repository.addStudySession(to: physics, duration: 90, source: .timer)
+        #expect(physics.timerAccumulatedTime == 0)
+        #expect(physics.remainingStudyBudget(recommendedMinutes: recommendation) == 44_850)
+
+        try repository.addStudySession(to: physics, duration: 13 * 3600)
+        #expect(physics.remainingStudyBudget(recommendedMinutes: recommendation) == 0)
+        #expect(physics.studySessions.count == 4)
+    }
+
     @Test func addPersistentThemeWithExam() throws {
         let readContext = ModelContext(container)
         try repository.add(themeWithExam)

@@ -8,20 +8,22 @@
 import SwiftUI
 import SwiftData
 
-/// Detalhe de um tema, com as abas Tema (edição) e Cronômetro.
+/// Detalhe de um tema, com edição sob demanda e acesso ao cronômetro.
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
-    let saveStudySession: (TimeInterval) throws -> Void
+    let saveStudySession: (TimeInterval, StudySessionSource) throws -> Void
     let recommendedMinutes: Int
     let theme: Theme
-    let saveTimerState: (TimeInterval, Date?, TimeInterval) throws -> Void
+    let saveTimerState: (TimeInterval, Date?) throws -> Void
     @State private var timerViewModel: TimerViewModel
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.formStyle) private var formStyle
     @State private var showsSaveError = false
+    @State private var isEditingTheme = false
 
-    init(formViewModel: ThemeFormViewModel, theme: Theme, recommendedMinutes: Int, saveTimerState: @escaping (TimeInterval, Date?, TimeInterval) throws -> Void,
-        saveStudySession: @escaping (TimeInterval) throws -> Void
+    init(formViewModel: ThemeFormViewModel, theme: Theme, recommendedMinutes: Int, saveTimerState: @escaping (TimeInterval, Date?) throws -> Void,
+        saveStudySession: @escaping (TimeInterval, StudySessionSource) throws -> Void
     ) {
         self._formViewModel = State(initialValue: formViewModel)
         self.theme = theme
@@ -29,8 +31,7 @@ struct ThemeDetailView: View {
         self.saveTimerState = saveTimerState
         self.saveStudySession = saveStudySession
 
-        let plannedDuration = theme.timerPlannedDuration
-            ?? TimeInterval(recommendedMinutes * 60)
+        let plannedDuration = theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes)
 
         let accumulatedTime = theme.timerAccumulatedTime ?? 0
 
@@ -59,10 +60,10 @@ struct ThemeDetailView: View {
                 // Título com a bolinha da cor do tema
                 HStack(spacing: 12) {
                     Circle()
-                        .fill(Color(formViewModel.colorKey))
+                        .fill(Color(theme.colorKey))
                         .frame(width: 24, height: 24)
 
-                    Text(formViewModel.title)
+                    Text(theme.title)
                         .font(.largeTitle.bold())
                         .foregroundStyle(Color("ViewTitleColor"))
                 }
@@ -78,12 +79,16 @@ struct ThemeDetailView: View {
                 // Conteúdo da aba escolhida
                 switch selectedTab {
                 case .theme:
-                    ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
+                    if isEditingTheme {
+                        ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
+                    } else {
+                        savedThemeDetails
+                    }
 
                 case .chronometer:
                     Spacer()
                     ChronometerView(
-                        color: formViewModel.colorKey,
+                        color: theme.colorKey,
                         timerViewModel: timerViewModel,
                         saveStudySession: saveStudySession,
                         saveTimerState: saveTimerState
@@ -94,19 +99,44 @@ struct ThemeDetailView: View {
             .padding(.bottom, 24)
         }
         .background(Color("BackgroundColorView"))
+        .onChange(of: theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes), initial: true) { _, budget in
+            timerViewModel.plannedDuration = budget
+        }
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isEditingTheme && selectedTab == .theme)
         .toolbar {
             if selectedTab == .theme {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) {
-                        do {
-                            try formViewModel.save()
-                            dismiss()
-                        } catch {
-                            showsSaveError = true
+                if isEditingTheme {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Descartar alterações", systemImage: "xmark") {
+                            formViewModel.reloadSavedTheme()
+                            isEditingTheme = false
                         }
+                        .labelStyle(.iconOnly)
                     }
-                    .disabled(!formViewModel.canSave)
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button() {
+                            do {
+                                try formViewModel.save()
+                                isEditingTheme = false
+                            } catch {
+                                showsSaveError = true
+                            }
+                        } label: {
+                            Image(systemName: "checkmark")
+                        }
+                        .buttonStyle(.glassProminent)
+                        .disabled(!formViewModel.canSave)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Editar", systemImage: "pencil") {
+                            formViewModel.reloadSavedTheme()
+                            isEditingTheme = true
+                        }
+                        .labelStyle(.iconOnly)
+                        .tint(.primary)
+                    }
                 }
             }
         }
@@ -114,6 +144,73 @@ struct ThemeDetailView: View {
             Button("OK", role: .cancel) {}
         }
         .animation(.default, value: selectedTab)
+    }
+
+    private var savedThemeDetails: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            detailCard("Avaliações ou demandas") {
+                if theme.exams.isEmpty {
+                    Text("Nenhuma avaliação ou demanda.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(theme.exams) { exam in
+                            LabeledContent(exam.title) {
+                                Text(exam.date.formatted(FormExamsCard.shortDate))
+                                    .monospacedDigit()
+                                    .fixedSize()
+                            }
+                            if exam != theme.exams.last {
+                                Divider()
+                            }
+                        }
+                    }
+                }
+            }
+
+            detailCard("Dificuldade") {
+                if let difficulty = DifficultyLevel(rawValue: theme.helpLevel) {
+                    HStack(spacing: 12) {
+                        Image(difficulty.imageName)
+                            .resizable()
+                            .scaledToFit()  
+                            .frame(width: 36, height: 36)
+                            .accessibilityHidden(true)
+                        Text(DifficultyPicker.options[theme.helpLevel - 1])
+                    }
+                } else {
+                    Text("Não informada")
+                }
+            }
+
+            detailCard("Cor do tema") {
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(Color(theme.colorKey))
+                        .frame(width: 24, height: 24)
+                    Text(ThemeColorPicker.options.first { $0.key == theme.colorKey }?.name ?? "Personalizada")
+                }
+            }
+        }
+    }
+
+    private func detailCard(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.callout.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            content()
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(formStyle.fieldColor, in: .rect(cornerRadius: 20))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(formStyle.borderColor)
+                }
+        }
+        .foregroundStyle(Color("LabelColor"))
     }
 }
 
@@ -138,18 +235,17 @@ struct ThemeDetailView: View {
         ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository,theme: theme),
             theme: theme,
             recommendedMinutes: 90,
-            saveTimerState: { accumulatedTime, startedAt, plannedDuration in
+            saveTimerState: { accumulatedTime, startedAt in
                 try repository.saveTimerState(
                     for: theme,
                     accumulatedTime: accumulatedTime,
-                    startedAt: startedAt,
-                    plannedDuration: plannedDuration
+                    startedAt: startedAt
                 )
             },
-            saveStudySession: { duration in
+            saveStudySession: { duration, source in
                 try repository.addStudySession(
                     to: theme,
-                    duration: duration
+                    duration: duration, source: source
                 )
             }
         )
