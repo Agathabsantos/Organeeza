@@ -16,21 +16,21 @@ struct MyRhythmView: View {
     @State private var coordinator = Coordinator()
     /// Controla a sheet "Editar meu Ritmo".
     @State private var isShowingEditProfile = false
-
+    
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             dashboard
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                        case .themeDetail(let theme):
-                            coordinator.view(for: route, repository: ThemeRepository(context: modelContext), recommendedMinutes: viewModel.suggestedMinutes(for: theme)
-                            )
-                        }
+                    case .themeDetail(let theme):
+                        coordinator.view(for: route, repository: ThemeRepository(context: modelContext), recommendedMinutes: viewModel.suggestedMinutes(for: theme)
+                        )
+                    }
                 }
         }
     }
-
+    
     private var dashboard: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -40,9 +40,9 @@ struct MyRhythmView: View {
                         Text("Meu Ritmo")
                             .font(.system(size: 34, weight: .bold))
                             .foregroundStyle(Color("ViewTitleColor"))
-
+                        
                         Spacer()
-
+                        
                         Button("Dicas", systemImage: "questionmark.circle") {
                             showsTips = true
                         }
@@ -55,12 +55,12 @@ struct MyRhythmView: View {
                             TipsPopover(tips: ScreenTip.rhythmTips)
                         }
                     }
-
+                    
                     Text("Acompanhe seu ritmo")
                         .font(.system(size: 15))
                         .foregroundStyle(Color("ViewSubtitleColor"))
                 }
-
+                
                 // Resumo da semana (dados de exemplo)
                 RhythmSummaryCard(
                     userName: viewModel.userName,
@@ -72,7 +72,7 @@ struct MyRhythmView: View {
                 ) {
                     isShowingEditProfile = true
                 }
-
+                
                 if viewModel.themes.isEmpty {
                     EmptyStateView(
                         title: "Nenhum tema para acompanhar",
@@ -85,9 +85,9 @@ struct MyRhythmView: View {
                         Text("Por \(viewModel.sortOrder.lowercased())")
                             .font(.system(size: 22, weight: .semibold))
                             .foregroundStyle(Color("LabelColor"))
-
+                        
                         Spacer()
-
+                        
                         Menu {
                             Picker("Ordenar por", selection: $viewModel.sortOrder) {
                                 Text("Prioridade").tag("Prioridade")
@@ -103,21 +103,22 @@ struct MyRhythmView: View {
                         .glassEffect(.regular.interactive(), in: .circle)
                         .accessibilityLabel("Ordenar")
                     }
-
-                // Temas (dados de exemplo)
-                VStack(spacing: 16) {
-                    ForEach(viewModel.sortedThemes) { theme in
-                        let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
-                        let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
-                        NavigationLink(value: Route.themeDetail(theme)) {
-                            ThemeProgressCard(
-                                title: theme.title,
-                                subtitle: viewModel.subtitle(for: theme),
-                                suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
-                                progress: viewModel.progress(for: theme),
-                                helpLevel: theme.helpLevel
-                            )
-                            .contentShape(Rectangle())
+                    
+                    // Temas (dados de exemplo)
+                    VStack(spacing: 16) {
+                        ForEach(viewModel.sortedThemes) { theme in
+                            let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
+                            let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
+                            NavigationLink(value: Route.themeDetail(theme)) {
+                                ThemeProgressCard(
+                                    title: theme.title,
+                                    subtitle: viewModel.subtitle(for: theme),
+                                    suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
+                                    progress: viewModel.progress(for: theme),
+                                    helpLevel: theme.helpLevel
+                                )
+                                .contentShape(Rectangle())
+                            }
                         }
                     }
                 }
@@ -149,7 +150,7 @@ struct MyRhythmView: View {
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let context = container.mainContext
-
+    
     return MyRhythmView(
         viewModel: MyRhythmViewModel(
             userRepository: UserRepository(context: context),
@@ -158,3 +159,4 @@ struct MyRhythmView: View {
     )
     .modelContainer(container)
 }
+

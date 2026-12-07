@@ -14,23 +14,50 @@ struct ThemeFormView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    @State private var showsSaveError = false
+    @State private var confirmsThemeDeletion = false
+    @State private var errorTitle = ""
+    @State private var showsError = false
+    @State private var errorMessage = ""
 
     // MARK: - Tela
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 16)
+                VStack(alignment: .leading, spacing: 24) {
+                    ThemeFormFields(formViewModel: formViewModel)
+                    if let title = formViewModel.savedTitle {
+                        Button(role: .destructive) {
+                            confirmsThemeDeletion = true
+                        } label: {
+                            Label("Excluir tema", systemImage: "trash")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color("ToggleActiveColor"))
+                        .alert("Excluir “\(title)”?", isPresented: $confirmsThemeDeletion) {
+                            Button("Cancelar", role: .cancel) {}
+                            Button("Excluir tema", role: .destructive) {
+                                do {
+                                    try formViewModel.delete()
+                                    dismiss()
+                                } catch {
+                                    errorTitle = "Não foi possível excluir o tema"
+                                    errorMessage = "Tente excluir o tema novamente."
+                                    showsError = true
+                                }
+                            }
+                        } message: {
+                            Text("As avaliações e o histórico de estudo deste tema também serão excluídos. Essa ação é permanente.")
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
             }
             .background(Color("BackgroundColorSheet"))
             .navigationTitle(formViewModel.isEditing ? "Editar tema" : "Inserir tema")
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Não foi possível salvar o tema.", isPresented: $showsSaveError) {
-                Button("OK", role: .cancel) {}
-            }
             .toolbar {
                 // Fechar (X em vidro)
                 ToolbarItem(placement: .cancellationAction) {
@@ -42,18 +69,27 @@ struct ThemeFormView: View {
 
                 // Salvar (check em vidro preenchido)
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) {
+                    Button("Salvar", systemImage: "checkmark") {
                         do {
                             try formViewModel.save()
                             dismiss()
                         } catch {
-                            showsSaveError = true
+                            errorMessage = (error as? LocalizedError)?.errorDescription
+                                ?? "Tente salvar o tema novamente."
+                            errorTitle = "Não foi possível salvar o tema"
+                            showsError = true
                         }
                     }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glassProminent)
                     .tint(Color("ButtonColor"))
-                    .disabled(!formViewModel.canSave)
                 }
             }
+        }
+        .alert(errorTitle, isPresented: $showsError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
         }
     }
 }
@@ -62,9 +98,6 @@ struct ThemeFormView: View {
 struct ThemeFormFields: View {
     @Bindable var formViewModel: ThemeFormViewModel
     @Environment(\.formStyle) private var formStyle
-    let onDeleted: () -> Void
-    @State private var confirmsDeletion = false
-    @State private var showsDeleteError = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -124,35 +157,6 @@ struct ThemeFormFields: View {
                     .foregroundStyle(Color("LabelColor"))
 
                 ThemeColorPicker(selection: $formViewModel.colorKey)
-            }
-
-            if let savedTitle = formViewModel.savedTitle {
-                Button(role: .destructive) {
-                    confirmsDeletion = true
-                } label: {
-                    Label("Excluir tema", systemImage: "trash")
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-                .tint(Color("ToggleActiveColor"))
-                .alert("Excluir “\(savedTitle)”?", isPresented: $confirmsDeletion) {
-                    Button("Cancelar", role: .cancel) {}
-                    Button("Excluir tema", role: .destructive) {
-                        do {
-                            try formViewModel.delete()
-                            onDeleted()
-                        } catch {
-                            showsDeleteError = true
-                        }
-                    }
-                } message: {
-                    Text("As avaliações vinculadas também serão excluídas. Essa ação é permanente.")
-                }
-                if showsDeleteError {
-                    Text("Não foi possível excluir o tema. Tente novamente.")
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                }
             }
         }
     }

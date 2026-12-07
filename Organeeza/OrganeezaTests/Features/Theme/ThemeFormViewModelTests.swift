@@ -87,6 +87,31 @@ struct ThemeFormViewModelTests {
         #expect(themes.isEmpty)
     }
 
+    @Test func requiresANameBeforeAddingAnotherExam() throws {
+        let form = ThemeFormViewModel(repository: repository)
+        form.title = "Física"
+        form.setIncludesExams(true)
+        let first = try #require(form.examsList.last)
+        for blank in ["", "  \n "] {
+            first.title = blank
+            #expect(!form.canAddExam)
+            form.addExam()
+            #expect(form.examsList.count == 1)
+            #expect(throws: ThemeFormError.missingExamTitle) { try form.save() }
+        }
+
+        first.title = " P1 "
+        #expect(form.canAddExam)
+        form.addExam()
+        #expect(form.examsList.count == 2)
+        #expect(!form.canAddExam)
+        form.examsList[1].title = "P2"
+        #expect(throws: ThemeFormError.missingColor) { try form.save() }
+        form.colorKey = "LightCyan"
+        try form.save()
+        #expect(Set(form.examsList.map(\.title)) == ["P1", "P2"])
+    }
+
     @Test func rejectsYesterdayAndAcceptsStartOfToday() throws {
         let today = Calendar.current.startOfDay(for: .now)
         let form = ThemeFormViewModel(repository: repository)
@@ -159,6 +184,29 @@ struct ThemeFormViewModelTests {
         #expect(themes.count == 1)
         #expect(themes.first?.exams.isEmpty == true)
         #expect(exams.isEmpty)
+    }
+
+    @Test func removingLastExamCanBeDiscardedOrSaved() throws {
+        let exam = Exam(title: "P1", date: .now)
+        let theme = try Theme(title: "Física", helpLevel: 2, colorKey: "LightCyan", exams: [exam])
+        try repository.add(theme)
+        let form = ThemeFormViewModel(repository: repository, theme: theme)
+
+        form.removeExam(try #require(form.examsList.first))
+        #expect(!form.includesExams)
+        #expect(theme.exams.first?.title == "P1")
+
+        form.reloadSavedTheme()
+        #expect(form.includesExams)
+        let restored = try #require(form.examsList.first)
+        #expect(restored.title == "P1")
+
+        form.removeExam(restored)
+        try form.save()
+        let reader = ModelContext(container)
+        let saved = try #require(reader.fetch(FetchDescriptor<Theme>()).first)
+        #expect(!saved.hasExam)
+        #expect(try reader.fetchCount(FetchDescriptor<Exam>()) == 0)
     }
 
     @Test func editsStayInDraftUntilSaved() throws {

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Botão redondo com ícone e legenda embaixo (ex.: Encerrar, Pausar).
+/// Botão redondo com ícone e legenda embaixo (ex.: Reiniciar, Pausar).
 struct CircleActionButton: View {
     let title: String
     let systemImage: String
@@ -39,7 +39,7 @@ struct CircleActionButton: View {
 
 #Preview {
     HStack(spacing: 48) {
-        CircleActionButton(title: "Encerrar", systemImage: "xmark") { }
+        CircleActionButton(title: "Reiniciar", systemImage: "arrow.counterclockwise") { }
         CircleActionButton(title: "Pausar", systemImage: "pause.fill", isPrimary: true) { }
     }
     .padding()

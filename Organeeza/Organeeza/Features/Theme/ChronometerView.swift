@@ -8,7 +8,7 @@ import SwiftUI
 /// Aba Cronômetro do detalhe do tema.
 ///
 /// Mostra um anel de progresso com o tempo da sessão e os botões
-/// para iniciar, pausar, encerrar ou inserir tempo manualmente.
+/// para iniciar, pausar, reiniciar, salvar ou inserir tempo manualmente.
 struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
@@ -19,8 +19,9 @@ struct ChronometerView: View {
     // MARK: - Sheets e alertas
     
     @State private var isShowingManualTime = false
-    @State private var isShowingEndAlert = false
-    @State private var showsSessionSaveError = false
+    @State private var isShowingResetAlert = false
+    @State private var showsTimerError = false
+    @State private var timerErrorMessage = ""
     @State private var manualHours = 0
     @State private var manualMinutes = 0
     
@@ -44,7 +45,8 @@ struct ChronometerView: View {
                 timerViewModel.startedAt
             )
         } catch {
-            showsSessionSaveError = true
+            timerErrorMessage = "Não foi possível guardar o estado do cronômetro."
+            showsTimerError = true
         }
     }
     
@@ -80,8 +82,8 @@ struct ChronometerView: View {
             // Botões: mudam se o cronômetro já começou
             if hasStarted {
                 HStack(spacing: 48) {
-                    CircleActionButton(title: "Encerrar", systemImage: "xmark") {
-                        isShowingEndAlert = true
+                    CircleActionButton(title: "Reiniciar", systemImage: "arrow.counterclockwise") {
+                        isShowingResetAlert = true
                     }
                     
                     CircleActionButton(
@@ -97,6 +99,9 @@ struct ChronometerView: View {
                             persistTimerState()
                         }
                     }
+                }
+                if !timerViewModel.isRunning {
+                    SecondaryButton(title: "Salvar sessão", action: finishSession)
                 }
             } else {
                 VStack(spacing: 16) {
@@ -125,27 +130,39 @@ struct ChronometerView: View {
                 onConfirm: { duration in try saveStudySession(duration, .manual) }
             )
         }
-        // Alerta ao encerrar
-        .alert("Deseja encerrar o cronômetro?", isPresented: $isShowingEndAlert) {
+        .alert("Tem certeza de que deseja reiniciar o cronômetro?", isPresented: $isShowingResetAlert) {
             Button("Cancelar", role: .cancel) {}
-            Button("Encerrar", action: finishSession)
+            Button("Reiniciar", role: .destructive, action: resetSession)
+        } message: {
+            Text("Você perderá o tempo de estudo desta sessão. As horas já salvas no histórico serão preservadas.")
         }
-        .alert("Não foi possível salvar a sessão.", isPresented: $showsSessionSaveError) {
+        .alert("Não foi possível concluir a ação", isPresented: $showsTimerError) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Seu tempo está pausado. Toque em Encerrar para tentar novamente.")
+            Text(timerErrorMessage)
         }
         // Botões do alerta em preto (claro) e branco (escuro)
         .tint(.primary)
     }
     
+    private func resetSession() {
+        do {
+            try saveTimerState(0, nil)
+            timerViewModel.reset()
+        } catch {
+            timerErrorMessage = "Não foi possível reiniciar o cronômetro. Tente novamente."
+            showsTimerError = true
+        }
+    }
+
     private func finishSession() {
         timerViewModel.pause()
         do {
             try saveStudySession(timerViewModel.elapsedTime(), .timer)
             timerViewModel.reset()
         } catch {
-            showsSessionSaveError = true
+            timerErrorMessage = "Seu tempo está pausado. Toque em Salvar sessão para tentar novamente."
+            showsTimerError = true
         }
     }
     
