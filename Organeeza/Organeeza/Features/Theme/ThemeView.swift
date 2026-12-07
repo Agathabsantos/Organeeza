@@ -16,6 +16,7 @@ struct ThemeView: View {
 
     @State private var themeToDelete: Theme?
     @State private var showsDeleteError = false
+    @State private var showsTips = false
     @ScaledMetric(relativeTo: .footnote) private var minimumFolderWidth: CGFloat = 130
     @ScaledMetric(relativeTo: .footnote) private var maximumFolderWidth: CGFloat = 166
 
@@ -35,6 +36,13 @@ struct ThemeView: View {
 
                         // Botões na mesma cápsula de vidro
                         HStack(spacing: 20) {
+                            Button("Dicas", systemImage: "questionmark.circle") {
+                                showsTips = true
+                            }
+                            .popover(isPresented: $showsTips) {
+                                TipsPopover(tips: ScreenTip.themeTips)
+                            }
+                            
                             Button("Novo tema", systemImage: "plus") {
                                 coordinator.present(.newTheme)
                             }
@@ -72,6 +80,7 @@ struct ThemeView: View {
                         }
                     }
                 }
+                
                 if showsDeleteError {
                     Text("Não foi possível excluir o tema.")
                         .foregroundStyle(.red)
@@ -81,7 +90,19 @@ struct ThemeView: View {
             .padding(.horizontal, 24)
             .padding(.top, 18)
         }
-        .background(Color("BackgroundColorView"))
+        // Aviso centralizado na tela quando não há temas
+        .overlay {
+            if themes.isEmpty {
+                EmptyStateView(
+                    title: "Nenhum tema ainda",
+                    message: "Toque no + para adicionar seu primeiro tema e começar a organizar seus estudos."
+                )
+                .padding(.horizontal, 24)
+            }
+        }
+        .background {
+            HoneycombBackground()
+        }
         .toolbar(.hidden, for: .navigationBar)
         .alert(item: $themeToDelete) { theme in
             Alert(title: Text("Excluir \(theme.title)?"),
