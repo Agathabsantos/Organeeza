@@ -12,13 +12,37 @@ import SwiftData
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
     let saveStudySession: (TimeInterval) throws -> Void
-    
-#warning("Adicionar tempo do algoritmo aqui em plannedDuration")
-    @State private var timerViewModel = TimerViewModel(plannedDuration: 30 * 60)
+    let recommendedMinutes: Int
+    let theme: Theme
+    let saveTimerState: (TimeInterval, Date?, TimeInterval) throws -> Void
+    @State private var timerViewModel: TimerViewModel
     
     @Environment(\.dismiss) private var dismiss
     @State private var showsSaveError = false
 
+    init(formViewModel: ThemeFormViewModel, theme: Theme, recommendedMinutes: Int, saveTimerState: @escaping (TimeInterval, Date?, TimeInterval) throws -> Void,
+        saveStudySession: @escaping (TimeInterval) throws -> Void
+    ) {
+        self._formViewModel = State(initialValue: formViewModel)
+        self.theme = theme
+        self.recommendedMinutes = recommendedMinutes
+        self.saveTimerState = saveTimerState
+        self.saveStudySession = saveStudySession
+
+        let plannedDuration = theme.timerPlannedDuration
+            ?? TimeInterval(recommendedMinutes * 60)
+
+        let accumulatedTime = theme.timerAccumulatedTime ?? 0
+
+        self._timerViewModel = State(
+            initialValue: TimerViewModel(
+                plannedDuration: plannedDuration,
+                accumulatedTime: accumulatedTime,
+                startedAt: theme.timerStartedAt
+            )
+        )
+    }
+    
     /// Abas do segmented control.
     enum DetailTab: String, CaseIterable {
         case theme = "Tema"
@@ -61,7 +85,8 @@ struct ThemeDetailView: View {
                     ChronometerView(
                         color: formViewModel.colorKey,
                         timerViewModel: timerViewModel,
-                        saveStudySession: saveStudySession
+                        saveStudySession: saveStudySession,
+                        saveTimerState: saveTimerState
                     )
                 }
             }
@@ -99,15 +124,35 @@ struct ThemeDetailView: View {
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
 
-    // Tema de exemplo
-    let theme = try! Theme(title: "Cálculo II", helpLevel: 3, colorKey: "LightCyan")
+    let theme = try! Theme(
+        title: "Cálculo II",
+        helpLevel: 3,
+        colorKey: "LightCyan"
+    )
+
     container.mainContext.insert(theme)
 
     let repository = ThemeRepository(context: container.mainContext)
+
     return NavigationStack {
-        ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository, theme: theme)) { duration in
-            try repository.addStudySession(to: theme, duration: duration)
-        }
+        ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository,theme: theme),
+            theme: theme,
+            recommendedMinutes: 90,
+            saveTimerState: { accumulatedTime, startedAt, plannedDuration in
+                try repository.saveTimerState(
+                    for: theme,
+                    accumulatedTime: accumulatedTime,
+                    startedAt: startedAt,
+                    plannedDuration: plannedDuration
+                )
+            },
+            saveStudySession: { duration in
+                try repository.addStudySession(
+                    to: theme,
+                    duration: duration
+                )
+            }
+        )
     }
     .modelContainer(container)
 }

@@ -76,13 +76,29 @@ final class Coordinator {
     
     /// Devolve a tela de cada rota.
     @ViewBuilder
-    func view(for route: Route, repository: ThemeRepository) -> some View {
+    func view(for route: Route, repository: ThemeRepository, recommendedMinutes: Int = 0) -> some View {
         switch route {
         case .themeDetail(let theme):
-            let form = ThemeFormViewModel(repository: repository, theme: theme)
-            ThemeDetailView(formViewModel: form) { duration in
-                try repository.addStudySession(to: theme, duration: duration)
-            }
+            let form = ThemeFormViewModel(
+                repository: repository,
+                theme: theme
+            )
+            ThemeDetailView(formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
+                saveTimerState: { accumulatedTime, startedAt, plannedDuration in
+                    try repository.saveTimerState(
+                        for: theme,
+                        accumulatedTime: accumulatedTime,
+                        startedAt: startedAt,
+                        plannedDuration: plannedDuration
+                    )
+                },
+                saveStudySession: { duration in
+                    try repository.addStudySession(
+                        to: theme,
+                        duration: duration
+                    )
+                }
+            )
         }
     }
     

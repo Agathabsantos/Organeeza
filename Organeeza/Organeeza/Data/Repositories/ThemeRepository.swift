@@ -56,6 +56,16 @@ struct ThemeRepository {
         }
     }
     
+    /// Salva o estado atual do cronômetro associado ao tema.
+    func saveTimerState(for theme: Theme, accumulatedTime: TimeInterval, startedAt: Date?, plannedDuration: TimeInterval
+    ) throws {
+        try context.transaction {
+            theme.timerAccumulatedTime = accumulatedTime
+            theme.timerStartedAt = startedAt
+            theme.timerPlannedDuration = plannedDuration
+        }
+    }
+    
     /// Grava a edição do tema e exclui as avaliações retiradas na mesma transação.
     func update(_ theme: Theme, changes: () throws -> Void) throws {
         try context.transaction {
