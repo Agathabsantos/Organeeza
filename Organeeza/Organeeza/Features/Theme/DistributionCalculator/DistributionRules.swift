@@ -9,7 +9,7 @@ import SwiftUI
 
 struct DistributionRules {
     
-    let priorityUser: Double = 1.25
+    private let manualPriorityRate = 0.25
    
     let difficultyLevel: [Int: Double ] = [
         1: 1.00,
@@ -28,14 +28,11 @@ struct DistributionRules {
             return difficultyLevel[level]
         }
     
-    /// Retorna o bônus de prioridade manual conforme a escolha do usuário.
-    ///
-    /// - Parameter isPrioritized: Indica se o usuário deseja priorizar o tema.
-    /// - Returns: O valor de `priorityUser` quando a prioridade está ativada. Se não estiver, retorna 0.
-    func manualPriorityBonus(isPrioritized: Bool) -> Double {
-           return isPrioritized ? priorityUser : 0.00
-       }
-    
+    /// Retorna 25% da pontuação de dificuldade e urgência quando o tema é prioritário.
+    func manualPriorityBonus(for baseScore: Double, isPrioritized: Bool) -> Double {
+        isPrioritized ? baseScore * manualPriorityRate : 0
+    }
+
     /// Determina o bônus de urgência de acordo com a distância
     /// em dias até a próxima avaliação.
     ///

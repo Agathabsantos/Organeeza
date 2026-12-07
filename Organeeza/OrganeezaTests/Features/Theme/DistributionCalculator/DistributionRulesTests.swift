@@ -31,11 +31,11 @@ struct DistributionRulesTests {
     @Test func returnsManualPriorityBonus() {
 
         #expect(
-            rules.manualPriorityBonus(isPrioritized: true) == 1.25
+            rules.manualPriorityBonus(for: 2, isPrioritized: true) == 0.50
         )
 
         #expect(
-            rules.manualPriorityBonus(isPrioritized: false) == 0.00
+            rules.manualPriorityBonus(for: 2, isPrioritized: false) == 0.00
         )
     }
 

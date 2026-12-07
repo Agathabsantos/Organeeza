@@ -30,6 +30,7 @@ final class ThemeFormViewModel {
 
     var title = ""
     var helpLevel = 1
+    var isPriority = false
     var colorKey = ""
     private(set) var includesExams = false
     private(set) var examsList: [Exam] = []
@@ -57,6 +58,7 @@ final class ThemeFormViewModel {
         guard let theme else { return }
         title = theme.title
         helpLevel = theme.helpLevel
+        isPriority = theme.isPriority
         colorKey = theme.colorKey
         includesExams = theme.hasExam
         loadExams(from: theme)
@@ -101,12 +103,13 @@ final class ThemeFormViewModel {
             try repository.update(theme) {
                 theme.title = name
                 theme.helpLevel = helpLevel
+                theme.isPriority = isPriority
                 theme.colorKey = colorKey
                 theme.exams = examsForSaving()
             }
             savedTheme = theme
         } else {
-            savedTheme = try Theme(title: name, helpLevel: helpLevel, colorKey: colorKey, exams: examsForSaving())
+            savedTheme = try Theme(title: name, helpLevel: helpLevel, colorKey: colorKey, exams: examsForSaving(), isPriority: isPriority)
             try repository.add(savedTheme)
             theme = savedTheme
         }
