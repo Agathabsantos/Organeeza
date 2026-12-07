@@ -10,6 +10,7 @@ import SwiftData
 
 /// Aba Meu Ritmo: resumo da semana e temas por prioridade.
 struct MyRhythmView: View {
+    @State private var showsTips = false
     @Environment(\.modelContext) private var modelContext
     @State var viewModel: MyRhythmViewModel
     @State private var coordinator = Coordinator()
@@ -35,10 +36,27 @@ struct MyRhythmView: View {
             VStack(alignment: .leading, spacing: 24) {
                 // Header
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Meu Ritmo")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(Color("ViewTitleColor"))
-                    Text("Acompanhe seu ritmo de estudos")
+                    HStack {
+                        Text("Meu Ritmo")
+                            .font(.system(size: 34, weight: .bold))
+                            .foregroundStyle(Color("ViewTitleColor"))
+
+                        Spacer()
+
+                        Button("Dicas", systemImage: "questionmark.circle") {
+                            showsTips = true
+                        }
+                        .labelStyle(.iconOnly)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color("LabelColor"))
+                        .frame(width: 44, height: 44)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .popover(isPresented: $showsTips) {
+                            TipsPopover(tips: ScreenTip.rhythmTips)
+                        }
+                    }
+
+                    Text("Acompanhe seu ritmo")
                         .font(.system(size: 15))
                         .foregroundStyle(Color("ViewSubtitleColor"))
                 }
@@ -55,29 +73,36 @@ struct MyRhythmView: View {
                     isShowingEditProfile = true
                 }
 
-                // Título da lista + filtro
-                HStack {
-                    Text("Por \(viewModel.sortOrder.lowercased())")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(Color("LabelColor"))
-
-                    Spacer()
-
-                    Menu {
-                        Picker("Ordenar por", selection: $viewModel.sortOrder) {
-                            Text("Prioridade").tag("Prioridade")
-                            Text("Nome").tag("Nome")
-                            Text("Data da prova").tag("Data da prova")
-                        }
-                    } label: {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .font(.system(size: 20))
+                if viewModel.themes.isEmpty {
+                    EmptyStateView(
+                        title: "Nenhum tema para acompanhar",
+                        message: "Adicione temas na aba Temas para ver aqui quanto estudar em cada um."
+                    )
+                    .padding(.top, 40)
+                } else {
+                    // Título da lista + filtro
+                    HStack {
+                        Text("Por \(viewModel.sortOrder.lowercased())")
+                            .font(.system(size: 22, weight: .semibold))
                             .foregroundStyle(Color("LabelColor"))
-                            .frame(width: 44, height: 44)
+
+                        Spacer()
+
+                        Menu {
+                            Picker("Ordenar por", selection: $viewModel.sortOrder) {
+                                Text("Prioridade").tag("Prioridade")
+                                Text("Nome").tag("Nome")
+                                Text("Data da prova").tag("Data da prova")
+                            }
+                        } label: {
+                            Image(systemName: "line.3.horizontal.decrease")
+                                .font(.system(size: 20))
+                                .foregroundStyle(Color("LabelColor"))
+                                .frame(width: 44, height: 44)
+                        }
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .accessibilityLabel("Ordenar")
                     }
-                    .glassEffect(.regular.interactive(), in: .circle)
-                    .accessibilityLabel("Ordenar")
-                }
 
                 // Temas (dados de exemplo)
                 VStack(spacing: 16) {
@@ -94,7 +119,6 @@ struct MyRhythmView: View {
                             )
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
