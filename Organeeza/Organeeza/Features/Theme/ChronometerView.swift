@@ -13,8 +13,8 @@ struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
     let timerViewModel: TimerViewModel
-    let saveStudySession: (TimeInterval) throws -> Void
-    let saveTimerState: (TimeInterval, Date?, TimeInterval) throws -> Void
+    let saveStudySession: (TimeInterval, StudySessionSource) throws -> Void
+    let saveTimerState: (TimeInterval, Date?) throws -> Void
     
     // MARK: - Sheets e alertas
     
@@ -41,8 +41,7 @@ struct ChronometerView: View {
         do {
             try saveTimerState(
                 timerViewModel.accumulatedTime,
-                timerViewModel.startedAt,
-                timerViewModel.plannedDuration
+                timerViewModel.startedAt
             )
         } catch {
             showsSessionSaveError = true
@@ -123,7 +122,7 @@ struct ChronometerView: View {
                 title: "Inserir tempo manualmente",
                 hours: $manualHours,
                 minutes: $manualMinutes,
-                onConfirm: saveStudySession
+                onConfirm: { duration in try saveStudySession(duration, .manual) }
             )
         }
         // Alerta ao encerrar
@@ -143,10 +142,8 @@ struct ChronometerView: View {
     private func finishSession() {
         timerViewModel.pause()
         do {
-            try saveStudySession(timerViewModel.elapsedTime())
-            
-            timerViewModel.completeSession()
-            persistTimerState()
+            try saveStudySession(timerViewModel.elapsedTime(), .timer)
+            timerViewModel.reset()
         } catch {
             showsSessionSaveError = true
         }

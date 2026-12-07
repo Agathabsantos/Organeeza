@@ -12,8 +12,8 @@ struct ThemeProgressCard: View {
     let suggestion: String    // ex.: "Sugestão de 4h de estudo"
     let progress: Double      // de 0 a 1
     /// Nome da cor do tema nos Assets.
-    let color: String
-
+    let helpLevel: Int
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
@@ -28,9 +28,13 @@ struct ThemeProgressCard: View {
 
                 Spacer()
 
-                Circle()
-                    .fill(Color(color))
-                    .frame(width: 34, height: 34)
+                if let difficulty = DifficultyLevel(rawValue: helpLevel) {
+                    Image(difficulty.imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 34, height: 34)
+                        .accessibilityLabel("Dificuldade \(helpLevel) de 5")
+                }
             }
 
             ProgressBar(progress: progress, height: 8)
@@ -70,7 +74,7 @@ struct ThemeProgressCard: View {
         subtitle: "Sem avaliações",
         suggestion: "Sugestão de 4h de estudo",
         progress: 0.35,
-        color: "LightTerracota"
+        helpLevel: 3
     )
     .padding()
     .background(Color("BackgroundColorView"))

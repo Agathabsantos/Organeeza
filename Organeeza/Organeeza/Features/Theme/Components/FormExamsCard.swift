@@ -15,7 +15,7 @@ struct FormExamsCard: View {
     @Environment(\.formStyle) private var formStyle
     @ScaledMetric(relativeTo: .body) private var dateFieldWidth = 100.0
 
-    private static let shortDate = Date.VerbatimFormatStyle(
+    static let shortDate = Date.VerbatimFormatStyle(
         format: "\(day: .twoDigits)/\(month: .twoDigits)/\(year: .twoDigits)",
         locale: Locale(identifier: "pt_BR"),
         timeZone: .autoupdatingCurrent,
@@ -82,6 +82,14 @@ struct FormExamsCard: View {
                         }
                         
                     }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            formViewModel.removeExam(exam)
+                        } label: {
+                            Image(systemName: "trash.fill")
+                        }
+                        .tint(Color("ToggleActiveColor"))
+                    }
     
                 }
                 
@@ -97,6 +105,7 @@ struct FormExamsCard: View {
                 }
             }
         }
+        .swipeActionsContainer()
         .environment(\.locale, Locale(identifier: "pt_BR"))
         .padding(.horizontal, 16)
         .padding(.vertical, formViewModel.includesExams ? 16 : 0)

@@ -8,6 +8,11 @@
 import SwiftData
 import Foundation
 
+enum StudySessionSource {
+    case manual
+    case timer
+}
+
 enum ThemeRepositoryError: Error {
     case examNotFound
     case invalidStudyDuration
@@ -44,7 +49,7 @@ struct ThemeRepository {
     }
     
     /// Registra uma sessão de estudo no tema, com a duração em segundos.
-    func addStudySession(to theme: Theme, duration: TimeInterval) throws {
+    func addStudySession(to theme: Theme, duration: TimeInterval, source: StudySessionSource = .manual) throws {
         guard duration.isFinite, duration > 0 else {
             throw ThemeRepositoryError.invalidStudyDuration
         }
@@ -53,16 +58,19 @@ struct ThemeRepository {
             let session = StudySession(duration: duration)
             context.insert(session)
             theme.studySessions.append(session)
+            if source == .timer {
+                theme.timerAccumulatedTime = 0
+                theme.timerStartedAt = nil
+            }
         }
     }
     
     /// Salva o estado atual do cronômetro associado ao tema.
-    func saveTimerState(for theme: Theme, accumulatedTime: TimeInterval, startedAt: Date?, plannedDuration: TimeInterval
+    func saveTimerState(for theme: Theme, accumulatedTime: TimeInterval, startedAt: Date?
     ) throws {
         try context.transaction {
             theme.timerAccumulatedTime = accumulatedTime
             theme.timerStartedAt = startedAt
-            theme.timerPlannedDuration = plannedDuration
         }
     }
     
