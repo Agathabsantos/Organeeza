@@ -43,7 +43,7 @@ final class Theme {
     /// Data e horário em que o trecho atual começou. Se for nil, o cronômetro está pausado.
     var timerStartedAt: Date?
 
-    /// Duração recomendada para a sessão, em segundos.
+    /// Saldo gravado pelas versões anteriores do cronômetro.
     var timerPlannedDuration: TimeInterval?
     
     /// A lista de avaliações vinculadas ao tema.
@@ -55,6 +55,12 @@ final class Theme {
     @Relationship(deleteRule: .cascade)
     var studySessions: [StudySession] = []
     
+    /// Saldo da recomendação em segundos, antes de descontar o trecho ainda em andamento.
+    func remainingStudyBudget(recommendedMinutes: Int) -> TimeInterval {
+        let recordedTime = studySessions.reduce(0) { $0 + $1.duration }
+        return max(0, TimeInterval(recommendedMinutes) * 60 - recordedTime)
+    }
+
     /// Uma propriedade calculada que retorna se o ``Theme`` possui ou não uma avaliação, verificando se a lista de avaliações não esta vazia
     var hasExam: Bool {
         return !exams.isEmpty

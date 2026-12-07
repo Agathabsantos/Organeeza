@@ -90,7 +90,7 @@ struct MyRhythmView: View {
                                 subtitle: viewModel.subtitle(for: theme),
                                 suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
                                 progress: viewModel.progress(for: theme),
-                                color: theme.colorKey
+                                helpLevel: theme.helpLevel
                             )
                             .contentShape(Rectangle())
                         }
