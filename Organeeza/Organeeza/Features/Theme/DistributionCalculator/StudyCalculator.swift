@@ -14,7 +14,7 @@ import Foundation
 /// A calculadora utiliza de  três critérios para determinar a prioridade de cada tema:
 /// - Dificuldade informada pelo usuário;
 /// - Urgência, determinada pela proximidade da próxima avaliação;
-/// - Prioridade manual, caso o usuário queira destacar determinado tema (ocorre um aumento de 1,5 na conta).
+/// - Prioridade manual, que aumenta em 25% a soma da dificuldade e da urgência.
 ///
 /// Após classificar os temas, distribui o tempo disponível proporcionalmente aos pesos de dificuldade, garantindo que todos os minutos sejam corretamente distribuidos.
 ///
@@ -319,6 +319,7 @@ struct StudyCalculator {
 
         //Bônus de prioridade manual
         let manualBonus = rules.manualPriorityBonus(
+            for: difficulty + urgency,
             isPrioritized: isManuallyPrioritized
         )
 

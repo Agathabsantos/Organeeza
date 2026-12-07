@@ -32,6 +32,38 @@ struct ThemeFormViewModelTests {
         #expect(!form.isEditing)
     }
 
+    @Test func savedPriorityChangesTheRankAndDiscardRestoresTheToggle() throws {
+        let form = ThemeFormViewModel(repository: repository)
+        form.title = "Física"
+        form.colorKey = "LightCyan"
+        form.helpLevel = 3
+        #expect(!form.isPriority)
+        form.isPriority = true
+        try form.save()
+
+        let other = try Theme(title: "Cálculo", helpLevel: 4, colorKey: "LightGreen")
+        try repository.add(other)
+        let reader = ThemeRepository(context: ModelContext(container))
+        let themes = try reader.fetchAll()
+        let physics = try #require(themes.first { $0.title == "Física" })
+        let editor = ThemeFormViewModel(repository: reader, theme: physics)
+        let user = try User(name: "Pedro", studyDayCount: 1, availableMinutesPerDay: 60)
+        let planner = GenerateStudyPlanUseCase()
+
+        editor.isPriority = false
+        editor.reloadSavedTheme()
+        #expect(editor.isPriority)
+        let prioritized = try #require(planner.execute(user: user, themes: themes)?.themes.first)
+        #expect(prioritized.id == physics.id)
+        #expect(prioritized.priorityScore == 1.875)
+
+        editor.isPriority = false
+        try editor.save()
+        let updated = try #require(planner.execute(user: user, themes: themes))
+        #expect(updated.themes.first?.id == other.id)
+        #expect(updated.themes.last?.priorityScore == 1.5)
+    }
+
     @Test func invalidTitleLeavesStoreEmpty() throws {
         let form = ThemeFormViewModel(repository: repository)
         form.title = "   "

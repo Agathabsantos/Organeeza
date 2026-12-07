@@ -61,6 +61,7 @@ struct ThemeFormView: View {
 /// Campos usados no cadastro e na edição do tema selecionado.
 struct ThemeFormFields: View {
     @Bindable var formViewModel: ThemeFormViewModel
+    @Environment(\.formStyle) private var formStyle
     let onDeleted: () -> Void
     @State private var confirmsDeletion = false
     @State private var showsDeleteError = false
@@ -80,6 +81,24 @@ struct ThemeFormFields: View {
             }
 
             FormExamsCard(formViewModel: formViewModel)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle("Priorizar este tema", isOn: $formViewModel.isPriority)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Color("LabelColor"))
+                    .tint(Color("ToggleActiveColor"))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 40)
+                    .background(formStyle.fieldColor, in: .rect(cornerRadius: 20))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(formStyle.borderColor)
+                            .allowsHitTesting(false)
+                    }
+                Text("O tema pode aparecer mais acima na lista de prioridades.")
+                    .font(.caption)
+                    .foregroundStyle(Color("InputSubtitle"))
+            }
 
             // Dificuldade
             VStack(alignment: .leading, spacing: 8) {
