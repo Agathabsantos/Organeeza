@@ -26,18 +26,7 @@ struct OrganeezaApp: App {
      
     var body: some Scene {
         WindowGroup {
-            
-            if didOnboard {
-                AppTabView()
-            } else {
-                WelcomeView(
-                    onBoardingViewModel: OnboardingViewModel(
-                        repository: UserRepository(context: container.mainContext)
-                    )
-                ){
-                    didOnboard = true
-                }
-            }
+            AppRootView()
         }
         .modelContainer(container)
     }

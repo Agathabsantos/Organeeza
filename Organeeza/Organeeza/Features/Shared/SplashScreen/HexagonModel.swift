@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct HexagonModel: Identifiable {
-
     let id = UUID()
     let x: CGFloat
     let y: CGFloat
