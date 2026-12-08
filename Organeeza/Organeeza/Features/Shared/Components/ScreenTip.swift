@@ -44,4 +44,20 @@ extension ScreenTip {
                   title: "Ordene a lista",
                   message: "Use o filtro para ordenar os temas por prioridade, nome ou data da prova.")
     ]
+
+    /// Dicas da aba Cronômetro, no detalhe do tema.
+    static let chronometerTips: [ScreenTip] = [
+        ScreenTip(icon: "clock",
+                  title: "De onde vem esse tempo?",
+                  message: "É a sugestão de estudo para este tema, calculada a partir dos dias e das horas por dia que você informou em Meu Ritmo."),
+        ScreenTip(icon: "chart.pie",
+                  title: "Por que esse valor?",
+                  message: "Seu tempo é dividido entre os temas. Os mais difíceis, priorizados ou com prova mais próxima recebem mais tempo."),
+        ScreenTip(icon: "timer",
+                  title: "Pode sair da tela",
+                  message: "O cronômetro continua contando mesmo se você sair da tela."),
+        ScreenTip(icon: "square.and.pencil",
+                  title: "Estudou sem o cronômetro?",
+                  message: "Use \"Inserir tempo manualmente\" para registrar esse tempo.")
+    ]
 }
