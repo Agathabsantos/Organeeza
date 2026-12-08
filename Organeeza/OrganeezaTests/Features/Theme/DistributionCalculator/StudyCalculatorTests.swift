@@ -139,10 +139,9 @@ struct StudyCalculatorTests {
 
         // Dificuldade: 1.50
         // Urgência (4 dias): 0.50
-        // Prioridade manual: 1.25
-        // Total: 3.25
+        // Prioridade manual: 25% de 2.00 = 0.50
 
-        #expect(result == 3.25)
+        #expect(result == 2.50)
     }
 
     @Test func returnsNilForInvalidDifficulty() {

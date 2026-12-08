@@ -15,6 +15,8 @@ struct FormExamsCard: View {
     @Environment(\.formStyle) private var formStyle
     @ScaledMetric(relativeTo: .body) private var dateFieldWidth = 100.0
 
+    @State private var examToRemove: Exam?
+
     static let shortDate = Date.VerbatimFormatStyle(
         format: "\(day: .twoDigits)/\(month: .twoDigits)/\(year: .twoDigits)",
         locale: Locale(identifier: "pt_BR"),
@@ -39,6 +41,21 @@ struct FormExamsCard: View {
                     @Bindable var row = exam
 
                     HStack {
+                        Button {
+                            examToRemove = exam
+                        } label: {
+                            Image(systemName: "minus")
+                                .foregroundStyle(.white)
+                                .font(.footnote)
+                                .fontWeight(.semibold)
+//                                .foregroundStyle(Color("ToggleActiveColor"))
+                                .frame(width: 22, height: 22)
+                                .background(Color("ToggleActiveColor"), in: Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Remover avaliação")
+                        .accessibilityValue(row.title)
+
                         TextField(
                             "",
                             text: $row.title,
@@ -82,17 +99,7 @@ struct FormExamsCard: View {
                         }
                         
                     }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            formViewModel.removeExam(exam)
-                        } label: {
-                            Image(systemName: "trash.fill")
-                        }
-                        .tint(Color("ToggleActiveColor"))
-                    }
-    
                 }
-                
 
                 // Adicionar nova avaliação
                 Button {
@@ -100,12 +107,21 @@ struct FormExamsCard: View {
                 } label: {
                     Label("Adicionar avaliação ou demanda", systemImage: "plus")
                         .font(.callout)
-                        .foregroundStyle(Color("ButtonColor"))
                         .fontWeight(.medium)
                 }
+                .tint(Color("ButtonColor"))
+                .disabled(!formViewModel.canAddExam)
             }
         }
-        .swipeActionsContainer()
+        .alert(item: $examToRemove) { exam in
+            let name = exam.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            return Alert(
+                title: Text(name.isEmpty ? "Remover esta avaliação?" : "Remover “\(name)”?"),
+                message: Text("A remoção será aplicada ao salvar o tema."),
+                primaryButton: .destructive(Text("Remover")) { formViewModel.removeExam(exam) },
+                secondaryButton: .cancel(Text("Cancelar"))
+            )
+        }
         .environment(\.locale, Locale(identifier: "pt_BR"))
         .padding(.horizontal, 16)
         .padding(.vertical, formViewModel.includesExams ? 16 : 0)
@@ -115,6 +131,7 @@ struct FormExamsCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: 20)
                 .stroke(formStyle.borderColor, lineWidth: 1)
+                .allowsHitTesting(false)
         )
         .animation(.default, value: formViewModel.includesExams)
     }

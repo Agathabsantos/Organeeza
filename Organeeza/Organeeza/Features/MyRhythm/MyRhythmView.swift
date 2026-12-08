@@ -116,36 +116,36 @@ struct MyRhythmView: View {
             .padding(.horizontal, 24)
             .padding(.top, 18)
             .padding(.bottom, 24)
-            }
-            .background(Color("BackgroundColorView"))
-            .onAppear {
-                try? viewModel.load()
-            }
-            .sheet(isPresented: $isShowingEditProfile, onDismiss: {
-                try? viewModel.load()
-            }) {
-                EditProfileSheet(
-                    viewModel: EditProfileViewModel(
-                        repository: UserRepository(context: modelContext)
-                    )
+        }
+        .background(Color("BackgroundColorView"))
+        .onAppear {
+            try? viewModel.load()
+        }
+        .sheet(isPresented: $isShowingEditProfile, onDismiss: {
+            try? viewModel.load()
+        }) {
+            EditProfileSheet(
+                viewModel: EditProfileViewModel(
+                    repository: UserRepository(context: modelContext)
                 )
-            }
+            )
         }
     }
+}
+
+#Preview {
+    let container = try! ModelContainer(
+        for: User.self, Theme.self, Exam.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let context = container.mainContext
     
-    #Preview {
-        let container = try! ModelContainer(
-            for: User.self, Theme.self, Exam.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    return MyRhythmView(
+        viewModel: MyRhythmViewModel(
+            userRepository: UserRepository(context: context),
+            themeRepository: ThemeRepository(context: context)
         )
-        let context = container.mainContext
-        
-        return MyRhythmView(
-            viewModel: MyRhythmViewModel(
-                userRepository: UserRepository(context: context),
-                themeRepository: ThemeRepository(context: context)
-            )
-        )
-        .modelContainer(container)
-    }
+    )
+    .modelContainer(container)
+}
 

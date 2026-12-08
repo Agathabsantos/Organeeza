@@ -13,6 +13,15 @@ enum ThemeFormError: LocalizedError {
     case missingExam
     case missingExamTitle
     case pastExamDate
+
+    var errorDescription: String? {
+        switch self {
+        case .missingColor: "Escolha uma cor para o tema."
+        case .missingExam: "Adicione uma avaliação ou desative “Possui avaliações ou demandas”."
+        case .missingExamTitle: "Preencha o nome da avaliação ou demanda que está em branco."
+        case .pastExamDate: "Escolha a data de hoje ou uma data futura para a avaliação."
+        }
+    }
 }
 
 /// Guarda os campos da tela de criação e edição de um tema.
@@ -30,6 +39,7 @@ final class ThemeFormViewModel {
 
     var title = ""
     var helpLevel = 1
+    var isPriority = false
     var colorKey = ""
     private(set) var includesExams = false
     private(set) var examsList: [Exam] = []
@@ -44,6 +54,11 @@ final class ThemeFormViewModel {
     /// Indica se o botão de salvar pode ser habilitado com os valores atuais.
     var canSave: Bool { (try? validate()) != nil }
 
+    var canAddExam: Bool {
+        guard let lastExam = examsList.last else { return true }
+        return !lastExam.trimmedTitle.isEmpty
+    }
+
     /// Sem um tema, abre um formulário vazio. Com um tema, carrega os campos para edição.
     init(repository: ThemeRepository, theme: Theme? = nil) {
         self.repository = repository
@@ -57,6 +72,7 @@ final class ThemeFormViewModel {
         guard let theme else { return }
         title = theme.title
         helpLevel = theme.helpLevel
+        isPriority = theme.isPriority
         colorKey = theme.colorKey
         includesExams = theme.hasExam
         loadExams(from: theme)
@@ -73,6 +89,7 @@ final class ThemeFormViewModel {
 
     /// Abre uma linha em branco. O campo de texto preenche o título e o seletor altera a data.
     func addExam() {
+        guard canAddExam else { return }
         examsList.append(Exam(title: "", date: .now))
     }
 
@@ -101,12 +118,13 @@ final class ThemeFormViewModel {
             try repository.update(theme) {
                 theme.title = name
                 theme.helpLevel = helpLevel
+                theme.isPriority = isPriority
                 theme.colorKey = colorKey
                 theme.exams = examsForSaving()
             }
             savedTheme = theme
         } else {
-            savedTheme = try Theme(title: name, helpLevel: helpLevel, colorKey: colorKey, exams: examsForSaving())
+            savedTheme = try Theme(title: name, helpLevel: helpLevel, colorKey: colorKey, exams: examsForSaving(), isPriority: isPriority)
             try repository.add(savedTheme)
             theme = savedTheme
         }
@@ -120,21 +138,21 @@ final class ThemeFormViewModel {
     /// Uma avaliação nova ou reagendada deve ter data a partir do início do dia local. Uma avaliação já salva pode manter sua data original, mesmo que ela tenha passado.
     private func validate() throws -> String {
         let name = try Theme.validate(title: title, helpLevel: helpLevel, existingTitle: theme?.title)
-        if colorKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            throw ThemeFormError.missingColor
-        }
 
         if includesExams {
             if examsList.isEmpty { throw ThemeFormError.missingExam }
             let today = Calendar.current.startOfDay(for: .now)
             for exam in examsList {
-                if exam.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if exam.trimmedTitle.isEmpty {
                     throw ThemeFormError.missingExamTitle
                 }
                 if exam.date < today && exam.date != originals[exam]?.date {
                     throw ThemeFormError.pastExamDate
                 }
             }
+        }
+        if colorKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            throw ThemeFormError.missingColor
         }
         return name
     }
@@ -158,10 +176,16 @@ final class ThemeFormViewModel {
         
         for row in examsList {
             let exam = originals[row] ?? row
-            exam.title = row.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            exam.title = row.trimmedTitle
             exam.date = row.date
             exams.append(exam)
         }
         return exams
+    }
+}
+
+private extension Exam {
+    var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

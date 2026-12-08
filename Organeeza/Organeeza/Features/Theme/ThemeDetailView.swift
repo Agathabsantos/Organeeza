@@ -19,8 +19,7 @@ struct ThemeDetailView: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.formStyle) private var formStyle
-    @State private var showsSaveError = false
-    @State private var isEditingTheme = false
+    @State private var showsEditForm = false
 
     init(formViewModel: ThemeFormViewModel, theme: Theme, recommendedMinutes: Int, saveTimerState: @escaping (TimeInterval, Date?) throws -> Void,
         saveStudySession: @escaping (TimeInterval, StudySessionSource) throws -> Void
@@ -57,6 +56,19 @@ struct ThemeDetailView: View {
     // MARK: - Tela
 
     var body: some View {
+        ZStack {
+            if formViewModel.isEditing {
+                detailContent
+            }
+        }
+        .sheet(isPresented: $showsEditForm, onDismiss: {
+            if !formViewModel.isEditing { dismiss() }
+        }) {
+            ThemeFormView(formViewModel: formViewModel)
+        }
+    }
+
+    private var detailContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // Título com a bolinha da cor do tema
@@ -81,11 +93,7 @@ struct ThemeDetailView: View {
                 // Conteúdo da aba escolhida
                 switch selectedTab {
                 case .theme:
-                    if isEditingTheme {
-                        ThemeFormFields(formViewModel: formViewModel, onDeleted: { dismiss() })
-                    } else {
-                        savedThemeDetails
-                    }
+                    savedThemeDetails
 
                 case .chronometer:
                     Spacer()
@@ -105,40 +113,15 @@ struct ThemeDetailView: View {
             timerViewModel.plannedDuration = budget
         }
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(isEditingTheme && selectedTab == .theme)
         .toolbar {
             if selectedTab == .theme {
-                if isEditingTheme {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Descartar alterações", systemImage: "xmark") {
-                            formViewModel.reloadSavedTheme()
-                            isEditingTheme = false
-                        }
-                        .labelStyle(.iconOnly)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Editar", systemImage: "pencil") {
+                        formViewModel.reloadSavedTheme()
+                        showsEditForm = true
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button() {
-                            do {
-                                try formViewModel.save()
-                                isEditingTheme = false
-                            } catch {
-                                showsSaveError = true
-                            }
-                        } label: {
-                            Image(systemName: "checkmark")
-                        }
-                        .buttonStyle(.glassProminent)
-                        .disabled(!formViewModel.canSave)
-                    }
-                } else {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Editar", systemImage: "pencil") {
-                            formViewModel.reloadSavedTheme()
-                            isEditingTheme = true
-                        }
-                        .labelStyle(.iconOnly)
-                        .tint(.primary)
-                    }
+                    .labelStyle(.iconOnly)
+                    .tint(.primary)
                 }
             } else {
                 // Dicas sobre o tempo do cronômetro, no mesmo lugar do botão Editar
@@ -153,9 +136,6 @@ struct ThemeDetailView: View {
                     }
                 }
             }
-        }
-        .alert("Não foi possível salvar o tema.", isPresented: $showsSaveError) {
-            Button("OK", role: .cancel) {}
         }
         .animation(.default, value: selectedTab)
     }
