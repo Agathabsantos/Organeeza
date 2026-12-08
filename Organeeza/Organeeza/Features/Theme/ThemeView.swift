@@ -39,7 +39,7 @@ struct ThemeView: View {
                             Button("Dicas", systemImage: "questionmark.circle") {
                                 showsTips = true
                             }
-                            .popover(isPresented: $showsTips) {
+                            .popover(isPresented: $showsTips, attachmentAnchor: .point(.bottom), arrowEdge: .top) {
                                 TipsPopover(tips: ScreenTip.themeTips)
                             }
                             

@@ -16,23 +16,28 @@ struct ThemeProgressCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Color("TitleCard"))
-                    Text(subtitle)
-                        .font(.system(size: 15))
-                        .foregroundStyle(Color("SubtitleCards"))
-                }
-
-                Spacer()
-
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(Color("TitleCard"))
+                Text(subtitle)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Color("SubtitleCards"))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Espaço para a carinha não ficar em cima do texto
+            .padding(.trailing, 60)
+            // Carinha da dificuldade, com a mesma altura do título + subtítulo
+            .overlay(alignment: .trailing) {
                 if let difficulty = DifficultyLevel(rawValue: helpLevel) {
                     Image(difficulty.imageName)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 34, height: 34)
+                        .clipShape(.circle)
+                        .overlay {
+                            Circle()
+                                .strokeBorder(Color("LightTerracota"), lineWidth: 2)
+                        }
                         .accessibilityLabel("Dificuldade \(helpLevel) de 5")
                 }
             }

@@ -10,7 +10,6 @@ import SwiftData
 
 /// Aba Meu Ritmo: resumo da semana e temas por prioridade.
 struct MyRhythmView: View {
-    @State private var showsTips = false
     @Environment(\.modelContext) private var modelContext
     @State var viewModel: MyRhythmViewModel
     @State private var coordinator = Coordinator()
@@ -43,17 +42,7 @@ struct MyRhythmView: View {
                         
                         Spacer()
                         
-                        Button("Dicas", systemImage: "questionmark.circle") {
-                            showsTips = true
-                        }
-                        .labelStyle(.iconOnly)
-                        .font(.system(size: 20))
-                        .foregroundStyle(Color("LabelColor"))
-                        .frame(width: 44, height: 44)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        .popover(isPresented: $showsTips) {
-                            TipsPopover(tips: ScreenTip.rhythmTips)
-                        }
+                        TipsButton(tips: ScreenTip.rhythmTips)
                     }
                     
                     Text("Acompanhe seu ritmo")
