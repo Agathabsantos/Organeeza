@@ -47,7 +47,7 @@ struct AppRootView: View {
 
             do {
                 try await Task.sleep(
-                    nanoseconds: 2_500_000_000
+                    nanoseconds: 1_500_000_000
                 )
             } catch {
                 return
