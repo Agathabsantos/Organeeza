@@ -83,31 +83,19 @@ final class Coordinator {
                 repository: repository,
                 theme: theme
             )
-            ThemeDetailView(formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
-                            saveTimerState: { accumulatedTime, startedAt in
-                                try repository.saveTimerState(
-                                    for: theme,
-                                    accumulatedTime: accumulatedTime,
-                                    startedAt: startedAt
-                                )
-
-                                guard let startedAt else { return }
-
-                                let budget = theme.remainingStudyBudget(
-                                    recommendedMinutes: recommendedMinutes
-                                )
-
-                                StudyTimerLiveActivity.start(
-                                    theme: theme,
-                                    startedAt: startedAt,
-                                    remainingTime: max(0, budget - accumulatedTime)
-                                )
-                            },
-                saveStudySession: { duration, source in
-                    try repository.addStudySession(
-                        to: theme,
-                        duration: duration, source: source
+            ThemeDetailView(
+                formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
+                saveTimerState: { accumulatedTime, startedAt in
+                    try repository.saveTimerState(
+                        for: theme, accumulatedTime: accumulatedTime, startedAt: startedAt
                     )
+                    StudyTimerLiveActivity.sync(theme: theme, recommendedMinutes: recommendedMinutes)
+                },
+                saveStudySession: { duration, source in
+                    try repository.addStudySession(to: theme, duration: duration, source: source)
+                    if source == .timer {
+                        StudyTimerLiveActivity.end(themeID: theme.id)
+                    }
                 }
             )
         }

@@ -13,6 +13,7 @@ nonisolated struct StudyTimerAttributes: ActivityAttributes {
 
     struct ContentState: Codable, Hashable {
         var themeTitle: String
+        var colorKey: String? = nil
         var phase: Phase
     }
 

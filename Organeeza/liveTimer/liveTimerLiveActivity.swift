@@ -29,11 +29,34 @@ struct liveTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: StudyTimerAttributes.self) { context in
             // Lock screen/banner UI goes here
-            VStack {
-                Text(context.state.themeTitle)
-                TimerReadout(phase: context.state.phase)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Label("Organeeza", systemImage: "timer")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+
+                    Text(context.state.themeTitle)
+                        .font(.headline)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .trailing, spacing: 5) {
+                    Text("Tempo restante")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    TimerReadout(phase: context.state.phase)
+                        .font(.title2.weight(.semibold))
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(width: 115, alignment: .trailing)
             }
-            .activityBackgroundTint(Color.cyan)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .activityBackgroundTint(context.state.colorKey.map { Color($0) })
             .activitySystemActionForegroundColor(Color.black)
 
         } dynamicIsland: { context in
@@ -53,6 +76,12 @@ struct liveTimerLiveActivity: Widget {
                 Image(systemName: "timer")
             } compactTrailing: {
                 TimerReadout(phase: context.state.phase)
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(width: 60, alignment: .trailing)
             } minimal: {
                 Image(systemName: "timer")
             }
@@ -63,13 +92,14 @@ struct liveTimerLiveActivity: Widget {
 
 #Preview(
     "Cronômetro de estudo",
-    as: .dynamicIsland(.compact),
+    as: .content,
     using: StudyTimerAttributes(themeID: UUID())
 ) {
     liveTimerLiveActivity()
 } contentStates: {
     StudyTimerAttributes.ContentState(
         themeTitle: "Cálculo",
+        colorKey: "LightGreen",
         phase: .running(
             startedAt: .now,
             endsAt: .now.addingTimeInterval(18 * 60)
@@ -78,6 +108,7 @@ struct liveTimerLiveActivity: Widget {
 
     StudyTimerAttributes.ContentState(
         themeTitle: "Cálculo",
+        colorKey: "LightGreen",
         phase: .paused(remainingSeconds: 5 * 60)
     )
 }

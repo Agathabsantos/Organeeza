@@ -11,7 +11,17 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "Organeeza", "target-membership": [ "Organeeza" ] },
+    {
+      "kind": "folder",
+      "path": "Organeeza",
+      "target-membership": [ "Organeeza" ],
+      "membership-exceptions": [
+        {
+          "target": "liveTimerExtension",
+          "inclusions": [ "Resources/ThemeColors.xcassets" ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "OrganeezaTests", "target-membership": [ "OrganeezaTests" ] },
     {
       "kind": "folder",
