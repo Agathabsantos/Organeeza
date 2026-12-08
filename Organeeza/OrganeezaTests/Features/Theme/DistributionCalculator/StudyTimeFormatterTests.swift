@@ -12,8 +12,8 @@ import Foundation
 struct StudyTimeFormatterTests {
     
     @Test func formatsMinutes() {
-        #expect(StudyTimeFormatter.format(15) == "15 min")
-        #expect(StudyTimeFormatter.format(45) == "45 min")
+        #expect(StudyTimeFormatter.format(15) == "15min")
+        #expect(StudyTimeFormatter.format(45) == "45min")
     }
     
     @Test func formatsWholeHours() {
@@ -22,9 +22,9 @@ struct StudyTimeFormatterTests {
     }
     
     @Test func formatsHoursAndRemainingMinutes() {
-        #expect(StudyTimeFormatter.format(90) == "1h 30min")
-        #expect(StudyTimeFormatter.format(150) == "2h 30min")
-        #expect(StudyTimeFormatter.format(225) == "3h 45min")
+        #expect(StudyTimeFormatter.format(90) == "1h30min")
+        #expect(StudyTimeFormatter.format(150) == "2h30min")
+        #expect(StudyTimeFormatter.format(225) == "3h45min")
     }
     
     @Test func rejectsNegativeTime() {

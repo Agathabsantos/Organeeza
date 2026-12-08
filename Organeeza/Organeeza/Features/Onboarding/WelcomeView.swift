@@ -15,6 +15,11 @@ struct WelcomeView: View {
     /// O que fazer quando o usuário toca em "Começar".
     var onFinish: () -> Void = {}
 
+    /// Controla o alerta de erro ao salvar o cadastro.
+    @State private var showsSaveError = false
+    /// Mensagem exibida no alerta de erro.
+    @State private var saveErrorMessage = ""
+
     // MARK: - Valores preenchidos pelo usuário
 
     @State private var name = ""
@@ -96,7 +101,9 @@ struct WelcomeView: View {
                             try onBoardingViewModel.save()
                             onFinish()
                         } catch {
-                            print("Erro ao salvar: \(error)")
+                            saveErrorMessage = (error as? LocalizedError)?.errorDescription
+                                ?? "Confira os dados e tente novamente."
+                            showsSaveError = true
                         }
                     }
                     .disabled(!onBoardingViewModel.canStart)
@@ -117,6 +124,11 @@ struct WelcomeView: View {
                 .ignoresSafeArea()
         }
         .background(Color("BackgroundColorView"))
+        .alert("Não foi possível salvar seu cadastro", isPresented: $showsSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveErrorMessage)
+        }
     }
 
 }
