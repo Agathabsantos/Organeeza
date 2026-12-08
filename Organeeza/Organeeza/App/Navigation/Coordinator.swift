@@ -83,19 +83,19 @@ final class Coordinator {
                 repository: repository,
                 theme: theme
             )
-            ThemeDetailView(formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
+            ThemeDetailView(
+                formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
                 saveTimerState: { accumulatedTime, startedAt in
                     try repository.saveTimerState(
-                        for: theme,
-                        accumulatedTime: accumulatedTime,
-                        startedAt: startedAt
+                        for: theme, accumulatedTime: accumulatedTime, startedAt: startedAt
                     )
+                    StudyTimerLiveActivity.sync(theme: theme, recommendedMinutes: recommendedMinutes)
                 },
                 saveStudySession: { duration, source in
-                    try repository.addStudySession(
-                        to: theme,
-                        duration: duration, source: source
-                    )
+                    try repository.addStudySession(to: theme, duration: duration, source: source)
+                    if source == .timer {
+                        StudyTimerLiveActivity.end(themeID: theme.id)
+                    }
                 }
             )
         }
