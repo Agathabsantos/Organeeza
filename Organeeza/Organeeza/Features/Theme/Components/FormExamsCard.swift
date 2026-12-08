@@ -48,7 +48,7 @@ struct FormExamsCard: View {
                                 .foregroundStyle(.white)
                                 .font(.footnote)
                                 .fontWeight(.semibold)
-//                                .foregroundStyle(Color("ToggleActiveColor"))
+
                                 .frame(width: 22, height: 22)
                                 .background(Color("ToggleActiveColor"), in: Circle())
                         }
@@ -73,7 +73,10 @@ struct FormExamsCard: View {
                         if row.date < today {
                             VStack(alignment: .trailing) {
                                 Text(row.date.formatted(Self.shortDate))
-                                Button("Reagendar") { row.date = today }
+                                
+                                Text("Expirou")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                             .font(.caption)
                         } else {
@@ -137,11 +140,15 @@ struct FormExamsCard: View {
     }
 }
 
-#Preview {
+#Preview("Avaliação expirada e avaliação de hoje") {
     let container = try! ModelContainer(for: Theme.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-    let form = ThemeFormViewModel(repository: ThemeRepository(context: container.mainContext))
-    form.setIncludesExams(true)
-    form.examsList.first?.title = "Avaliação 1"
+    let today = Calendar.current.startOfDay(for: .now)
+    let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
+    let theme = try! Theme(title: "Cálculo", helpLevel: 3, colorKey: "LightGreen", exams: [
+        Exam(title: "Prova 1", date: yesterday),
+        Exam(title: "Prova 2", date: today)
+    ])
+    let form = ThemeFormViewModel(repository: ThemeRepository(context: container.mainContext), theme: theme)
 
     return FormExamsCard(formViewModel: form)
         .padding()
