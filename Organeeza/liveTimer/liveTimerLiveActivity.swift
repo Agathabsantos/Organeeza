@@ -19,8 +19,11 @@ private struct TimerReadout: View {
                 .monospacedDigit()
 
         case let .paused(remainingSeconds):
-            Text(Duration.seconds(remainingSeconds).formatted(.time(pattern: .minuteSecond)))
-                .monospacedDigit()
+            let seconds = remainingSeconds.rounded(.up)
+            Text(Duration.seconds(seconds).formatted(
+                .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)
+            ))
+            .monospacedDigit()
         }
     }
 }

@@ -14,11 +14,15 @@
     {
       "kind": "folder",
       "path": "Organeeza",
-      "target-membership": [ "Organeeza" ],
+      "target-membership": [
+        "Organeeza",
+      ],
       "membership-exceptions": [
         {
           "target": "liveTimerExtension",
-          "inclusions": [ "Resources/ThemeColors.xcassets" ],
+          "inclusions": [
+            "Resources/ThemeColors.xcassets",
+          ],
         },
       ],
     },
