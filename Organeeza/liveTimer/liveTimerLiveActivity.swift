@@ -1,0 +1,117 @@
+//
+//  liveTimerLiveActivity.swift
+//  liveTimer
+//
+//  Created by Pedro Canute on 08/12/26.
+//
+
+import ActivityKit
+import WidgetKit
+import SwiftUI
+
+private struct TimerReadout: View {
+    let phase: StudyTimerAttributes.Phase
+
+    var body: some View {
+        switch phase {
+        case let .running(startedAt, endsAt):
+            Text(timerInterval: startedAt...endsAt, countsDown: true)
+                .monospacedDigit()
+
+        case let .paused(remainingSeconds):
+            let seconds = remainingSeconds.rounded(.up)
+            Text(Duration.seconds(seconds).formatted(
+                .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)
+            ))
+            .monospacedDigit()
+        }
+    }
+}
+
+struct liveTimerLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: StudyTimerAttributes.self) { context in
+            // Lock screen/banner UI goes here
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Label("Organeeza", systemImage: "timer")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+
+                    Text(context.state.themeTitle)
+                        .font(.headline)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .trailing, spacing: 5) {
+                    Text("Tempo restante")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    TimerReadout(phase: context.state.phase)
+                        .font(.title2.weight(.semibold))
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(width: 115, alignment: .trailing)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .activityBackgroundTint(context.state.colorKey.map { Color($0) })
+            .activitySystemActionForegroundColor(Color.black)
+
+        } dynamicIsland: { context in
+            DynamicIsland {
+                // Expanded UI goes here.  Compose the expanded UI through
+                // various regions, like leading/trailing/center/bottom
+                DynamicIslandExpandedRegion(.leading) {
+                    Image(systemName: "timer")
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    TimerReadout(phase: context.state.phase)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    Text(context.state.themeTitle)
+                }
+            } compactLeading: {
+                Image(systemName: "timer")
+            } compactTrailing: {
+                TimerReadout(phase: context.state.phase)
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(width: 60, alignment: .trailing)
+            } minimal: {
+                Image(systemName: "timer")
+            }
+            .keylineTint(Color.red)
+        }
+    }
+}
+
+#Preview(
+    "Cronômetro de estudo",
+    as: .content,
+    using: StudyTimerAttributes(themeID: UUID())
+) {
+    liveTimerLiveActivity()
+} contentStates: {
+    StudyTimerAttributes.ContentState(
+        themeTitle: "Cálculo",
+        colorKey: "LightGreen",
+        phase: .running(
+            startedAt: .now,
+            endsAt: .now.addingTimeInterval(18 * 60)
+        )
+    )
+
+    StudyTimerAttributes.ContentState(
+        themeTitle: "Cálculo",
+        colorKey: "LightGreen",
+        phase: .paused(remainingSeconds: 5 * 60)
+    )
+}
