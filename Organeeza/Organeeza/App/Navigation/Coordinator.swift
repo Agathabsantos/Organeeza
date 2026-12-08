@@ -84,13 +84,25 @@ final class Coordinator {
                 theme: theme
             )
             ThemeDetailView(formViewModel: form, theme: theme, recommendedMinutes: recommendedMinutes,
-                saveTimerState: { accumulatedTime, startedAt in
-                    try repository.saveTimerState(
-                        for: theme,
-                        accumulatedTime: accumulatedTime,
-                        startedAt: startedAt
-                    )
-                },
+                            saveTimerState: { accumulatedTime, startedAt in
+                                try repository.saveTimerState(
+                                    for: theme,
+                                    accumulatedTime: accumulatedTime,
+                                    startedAt: startedAt
+                                )
+
+                                guard let startedAt else { return }
+
+                                let budget = theme.remainingStudyBudget(
+                                    recommendedMinutes: recommendedMinutes
+                                )
+
+                                StudyTimerLiveActivity.start(
+                                    theme: theme,
+                                    startedAt: startedAt,
+                                    remainingTime: max(0, budget - accumulatedTime)
+                                )
+                            },
                 saveStudySession: { duration, source in
                     try repository.addStudySession(
                         to: theme,
