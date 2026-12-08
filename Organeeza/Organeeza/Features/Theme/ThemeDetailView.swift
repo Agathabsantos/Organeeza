@@ -11,34 +11,37 @@ import SwiftData
 /// Detalhe de um tema, com edição sob demanda e acesso ao cronômetro.
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
-    let saveStudySession: (TimeInterval, StudySessionSource) throws -> Void
-    let recommendedMinutes: Int
-    let theme: Theme
-    let saveTimerState: (TimeInterval, Date?) throws -> Void
     @State private var timerViewModel: TimerViewModel
+    
+    let theme: Theme
+    let recommendedMinutes: Int
+    let saveStudySession: (TimeInterval, StudySessionSource) throws -> Void
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.formStyle) private var formStyle
     @State private var showsEditForm = false
-
-    init(formViewModel: ThemeFormViewModel, theme: Theme, recommendedMinutes: Int, saveTimerState: @escaping (TimeInterval, Date?) throws -> Void,
+    
+    init(
+        formViewModel: ThemeFormViewModel,
+        theme: Theme,
+        recommendedMinutes: Int,
+        saveTimerState: @escaping (TimeInterval, Date?) throws -> Void,
         saveStudySession: @escaping (TimeInterval, StudySessionSource) throws -> Void
     ) {
         self._formViewModel = State(initialValue: formViewModel)
         self.theme = theme
         self.recommendedMinutes = recommendedMinutes
-        self.saveTimerState = saveTimerState
         self.saveStudySession = saveStudySession
-
-        let plannedDuration = theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes)
-
-        let accumulatedTime = theme.timerAccumulatedTime ?? 0
-
+        
+        let plannedDuration = theme.remainingStudyBudget(
+            recommendedMinutes: recommendedMinutes
+        )
+        
         self._timerViewModel = State(
             initialValue: TimerViewModel(
+                theme: theme,
                 plannedDuration: plannedDuration,
-                accumulatedTime: accumulatedTime,
-                startedAt: theme.timerStartedAt
+                saveTimerState: saveTimerState
             )
         )
     }
@@ -48,11 +51,11 @@ struct ThemeDetailView: View {
         case theme = "Tema"
         case chronometer = "Cronômetro"
     }
-
+    
     @State private var selectedTab: DetailTab = .theme
-
+    
     // MARK: - Tela
-
+    
     var body: some View {
         ZStack {
             if formViewModel.isEditing {
@@ -65,7 +68,7 @@ struct ThemeDetailView: View {
             ThemeFormView(formViewModel: formViewModel)
         }
     }
-
+    
     private var detailContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -74,12 +77,12 @@ struct ThemeDetailView: View {
                     Circle()
                         .fill(Color(theme.colorKey))
                         .frame(width: 24, height: 24)
-
+                    
                     Text(theme.title)
                         .font(.largeTitle.bold())
                         .foregroundStyle(Color("ViewTitleColor"))
                 }
-
+                
                 // Abas: Tema | Cronômetro
                 Picker("Aba", selection: $selectedTab) {
                     ForEach(DetailTab.allCases, id: \.self) { tab in
@@ -87,19 +90,18 @@ struct ThemeDetailView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-
+                
                 // Conteúdo da aba escolhida
                 switch selectedTab {
                 case .theme:
                     savedThemeDetails
-
+                    
                 case .chronometer:
                     Spacer()
                     ChronometerView(
                         color: theme.colorKey,
                         timerViewModel: timerViewModel,
-                        saveStudySession: saveStudySession,
-                        saveTimerState: saveTimerState
+                        saveStudySession: saveStudySession
                     )
                 }
             }
@@ -125,7 +127,7 @@ struct ThemeDetailView: View {
         }
         .animation(.default, value: selectedTab)
     }
-
+    
     private var savedThemeDetails: some View {
         VStack(alignment: .leading, spacing: 24) {
             detailCard("Avaliações ou demandas") {
@@ -147,13 +149,13 @@ struct ThemeDetailView: View {
                     }
                 }
             }
-
+            
             detailCard("Dificuldade") {
                 if let difficulty = DifficultyLevel(rawValue: theme.helpLevel) {
                     HStack(spacing: 12) {
                         Image(difficulty.imageName)
                             .resizable()
-                            .scaledToFit()  
+                            .scaledToFit()
                             .frame(width: 36, height: 36)
                             .accessibilityHidden(true)
                         Text(DifficultyPicker.options[theme.helpLevel - 1])
@@ -162,7 +164,7 @@ struct ThemeDetailView: View {
                     Text("Não informada")
                 }
             }
-
+            
             detailCard("Cor do tema") {
                 HStack(spacing: 12) {
                     Circle()
@@ -173,7 +175,7 @@ struct ThemeDetailView: View {
             }
         }
     }
-
+    
     private func detailCard(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
@@ -200,34 +202,34 @@ struct ThemeDetailView: View {
         for: Theme.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
-
+    
     let theme = try! Theme(
         title: "Cálculo II",
         helpLevel: 3,
         colorKey: "LightCyan"
     )
-
+    
     container.mainContext.insert(theme)
-
+    
     let repository = ThemeRepository(context: container.mainContext)
-
+    
     return NavigationStack {
         ThemeDetailView(formViewModel: ThemeFormViewModel(repository: repository,theme: theme),
-            theme: theme,
-            recommendedMinutes: 90,
-            saveTimerState: { accumulatedTime, startedAt in
-                try repository.saveTimerState(
-                    for: theme,
-                    accumulatedTime: accumulatedTime,
-                    startedAt: startedAt
-                )
-            },
-            saveStudySession: { duration, source in
-                try repository.addStudySession(
-                    to: theme,
-                    duration: duration, source: source
-                )
-            }
+                        theme: theme,
+                        recommendedMinutes: 90,
+                        saveTimerState: { accumulatedTime, startedAt in
+            try repository.saveTimerState(
+                for: theme,
+                accumulatedTime: accumulatedTime,
+                startedAt: startedAt
+            )
+        },
+                        saveStudySession: { duration, source in
+            try repository.addStudySession(
+                to: theme,
+                duration: duration, source: source
+            )
+        }
         )
     }
     .modelContainer(container)

@@ -14,7 +14,6 @@ struct ChronometerView: View {
     let color: String
     let timerViewModel: TimerViewModel
     let saveStudySession: (TimeInterval, StudySessionSource) throws -> Void
-    let saveTimerState: (TimeInterval, Date?) throws -> Void
     
     // MARK: - Sheets e alertas
     
@@ -38,14 +37,11 @@ struct ChronometerView: View {
         return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
     }
     
-    private func persistTimerState() {
+    private func performTimerAction(_ action: () throws -> Void) {
         do {
-            try saveTimerState(
-                timerViewModel.accumulatedTime,
-                timerViewModel.startedAt
-            )
+            try action()
         } catch {
-            timerErrorMessage = "Não foi possível guardar o estado do cronômetro."
+            timerErrorMessage = "Não foi possível guardar o estado do cronômetro. Tente novamente."
             showsTimerError = true
         }
     }
@@ -91,12 +87,12 @@ struct ChronometerView: View {
                         systemImage: timerViewModel.isRunning ? "pause.fill" : "play.fill",
                         isPrimary: true
                     ) {
-                        if timerViewModel.isRunning {
-                            timerViewModel.pause()
-                            persistTimerState()
-                        } else {
-                            timerViewModel.start()
-                            persistTimerState()
+                        performTimerAction {
+                            if timerViewModel.isRunning {
+                                try timerViewModel.pause()
+                            } else {
+                                try timerViewModel.start()
+                            }
                         }
                     }
                 }
@@ -106,8 +102,9 @@ struct ChronometerView: View {
             } else {
                 VStack(spacing: 16) {
                     PrimaryButton(title: "Iniciar") {
-                        timerViewModel.start()
-                        persistTimerState()
+                        performTimerAction {
+                            try timerViewModel.start()
+                        }
                     }
                     
                     SecondaryButton(title: "Inserir tempo manualmente") {
@@ -146,20 +143,19 @@ struct ChronometerView: View {
     }
     
     private func resetSession() {
-        do {
-            try saveTimerState(0, nil)
-            timerViewModel.reset()
-        } catch {
-            timerErrorMessage = "Não foi possível reiniciar o cronômetro. Tente novamente."
-            showsTimerError = true
+        performTimerAction {
+            try timerViewModel.reset()
         }
     }
 
     private func finishSession() {
-        timerViewModel.pause()
+        guard !timerViewModel.isRunning else { return }
+
+        let duration = timerViewModel.accumulatedTime
+        guard duration > 0 else { return }
+
         do {
-            try saveStudySession(timerViewModel.elapsedTime(), .timer)
-            timerViewModel.reset()
+            try saveStudySession(duration, .timer)
         } catch {
             timerErrorMessage = "Seu tempo está pausado. Toque em Salvar sessão para tentar novamente."
             showsTimerError = true

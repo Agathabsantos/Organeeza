@@ -15,37 +15,35 @@ import Observation
 @MainActor
 @Observable
 final class TimerViewModel {
-    /// Soma dos trechos de estudo já pausados, em segundos. O trecho em andamento é calculado à parte.
-    private(set) var accumulatedTime: TimeInterval = 0
-    private(set) var startedAt: Date?
-    
+    private let theme: Theme
+    private let saveTimerState: (TimeInterval, Date?) throws -> Void
+
+    /// Tempo já pausado e início do trecho atual são compartilhados pelas abas.
+    var accumulatedTime: TimeInterval { theme.timerAccumulatedTime ?? 0 }
+    var startedAt: Date? { theme.timerStartedAt }
+
     /// Meta de tempo atribuída a esta sessão, em segundos.
     var plannedDuration: TimeInterval
 
-    init(plannedDuration: TimeInterval, accumulatedTime: TimeInterval = 0, startedAt: Date? = nil
+    init(
+        theme: Theme,
+        plannedDuration: TimeInterval,
+        saveTimerState: @escaping (TimeInterval, Date?) throws -> Void
     ) {
+        self.theme = theme
         self.plannedDuration = plannedDuration
-        self.accumulatedTime = accumulatedTime
-        self.startedAt = startedAt
+        self.saveTimerState = saveTimerState
     }
-    
-    func restore(accumulatedTime: TimeInterval, startedAt: Date?, plannedDuration: TimeInterval
-    ) {
-        self.accumulatedTime = accumulatedTime
-        self.startedAt = startedAt
-        self.plannedDuration = plannedDuration
-    }
-    
-    
+
     var isRunning: Bool {
         startedAt != nil
     }
     
     /// Inicia ou retoma a sessão no instante indicado, preservando o tempo acumulado.
     /// Chamadas durante um trecho em andamento preservam o início desse trecho.
-    func start(at date: Date = .now) {
-        guard startedAt == nil else { return }
-        startedAt = date
+    func start(at date: Date = .now) throws {
+        guard !isRunning else { return }
+        try saveTimerState(accumulatedTime, date)
     }
     
     /// Retorna os segundos de estudo até o instante indicado, excluindo as pausas.
@@ -65,16 +63,14 @@ final class TimerViewModel {
     }
     
     /// Acumula o tempo estudado até o instante indicado e pausa a contagem.
-    func pause(at date: Date = .now) {
+    func pause(at date: Date = .now) throws {
         guard isRunning else { return }
         
-        accumulatedTime = elapsedTime(at: date)
-        startedAt = nil
+        try saveTimerState(elapsedTime(at: date), nil)
     }
     
     /// Zera o tempo estudado e deixa o cronômetro parado, pronto para recomeçar com a mesma meta.
-    func reset() {
-        startedAt = nil
-        accumulatedTime = 0
+    func reset() throws {
+        try saveTimerState(0, nil)
     }
 }
