@@ -23,6 +23,10 @@ struct EditProfileSheet: View {
     @State private var hours = 0
     @State private var minutes = 0
     @State private var isShowingTimeSheet = false
+    /// Controla o alerta de erro ao salvar o perfil.
+    @State private var showsSaveError = false
+    /// Mensagem exibida no alerta de erro.
+    @State private var saveErrorMessage = ""
 
     /// Indica se o usuário ainda não escolheu um tempo.
     private var isTimeEmpty: Bool {
@@ -94,7 +98,9 @@ struct EditProfileSheet: View {
                             try viewModel.save()
                             dismiss()
                         } catch {
-                            print("Erro ao salvar: \(error)")
+                            saveErrorMessage = (error as? LocalizedError)?.errorDescription
+                                ?? "Confira os dados e tente novamente."
+                            showsSaveError = true
                         }
                     }
                     .tint(Color("ButtonColor"))
@@ -103,6 +109,11 @@ struct EditProfileSheet: View {
             }
             .sheet(isPresented: $isShowingTimeSheet) {
                 TimePickerSheet(title: "Tempo disponível", hours: $hours, minutes: $minutes)
+            }
+            .alert("Não foi possível salvar seu ritmo", isPresented: $showsSaveError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(saveErrorMessage)
             }
         }
     }

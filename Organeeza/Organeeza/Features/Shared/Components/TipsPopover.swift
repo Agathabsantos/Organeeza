@@ -20,8 +20,9 @@ struct TipsPopover: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("Dica \(index + 1) de \(tips.count)")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Color("ViewSubtitleColor"))
+                    .font(.system(size: 13, weight: .medium))
+                    // Mesma cor do texto, mais suave: fica legível no vidro nos dois modos
+                    .foregroundStyle(Color("LabelColor").opacity(0.6))
                 Spacer()
                 Button("Fechar", systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)

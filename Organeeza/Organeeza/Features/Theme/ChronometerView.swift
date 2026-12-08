@@ -66,10 +66,17 @@ struct ChronometerView: View {
                         .rotationEffect(.degrees(-90))
                         .animation(.linear, value: progress)
                     
-                    Text(timeText(remaining))
-                        .font(.system(size: 52, weight: .light))
-                        .monospacedDigit()
-                        .foregroundStyle(Color("LabelColor"))
+                    VStack(spacing: 8) {
+                        Text(timeText(remaining))
+                            .font(.system(size: 52, weight: .light))
+                            .monospacedDigit()
+                            .foregroundStyle(Color("LabelColor"))
+
+                        // Tempo total planejado para a sessão (ex.: "de 4h30min")
+                        Text("de \(StudyTimeFormatter.format(Int(goal / 60)))")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Color("ViewSubtitleColor"))
+                    }
                 }
             }
             .frame(width: 300, height: 300)

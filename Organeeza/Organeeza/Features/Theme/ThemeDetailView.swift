@@ -53,7 +53,10 @@ struct ThemeDetailView: View {
     }
     
     @State private var selectedTab: DetailTab = .theme
-    
+
+  /// Controla o popover de dicas da aba Cronômetro.
+    @State private var isShowingChronometerTips = false
+
     // MARK: - Tela
     
     var body: some View {
@@ -122,6 +125,18 @@ struct ThemeDetailView: View {
                     }
                     .labelStyle(.iconOnly)
                     .tint(.primary)
+                }
+            } else {
+                // Dicas sobre o tempo do cronômetro, no mesmo lugar do botão Editar
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Dicas", systemImage: "questionmark.circle") {
+                        isShowingChronometerTips = true
+                    }
+                    .labelStyle(.iconOnly)
+                    .tint(.primary)
+                    .popover(isPresented: $isShowingChronometerTips, attachmentAnchor: .point(.bottomLeading), arrowEdge: .top) {
+                        TipsPopover(tips: ScreenTip.chronometerTips)
+                    }
                 }
             }
         }
