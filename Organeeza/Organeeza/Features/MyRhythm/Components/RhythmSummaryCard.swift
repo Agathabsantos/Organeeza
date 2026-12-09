@@ -5,6 +5,17 @@
 
 import SwiftUI
 
+/// Card de perfil do Meu Ritmo. Mostra o tempo estudado em relação à meta do plano e oferece acesso à
+/// edição do perfil.
+///
+/// A tela fornece os textos já formatados, inclusive o excedente, e abre a edição no toque do lápis.
+///
+/// ```swift
+/// RhythmSummaryCard(
+///     userName: "Ana", avatar: .lightGreen, days: 3,
+///     studiedText: "2h", goalText: "de 6h", progress: 1.0 / 3
+/// ) { isShowingEditProfile = true }
+/// ```
 struct RhythmSummaryCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var timeFontSize: CGFloat = 40

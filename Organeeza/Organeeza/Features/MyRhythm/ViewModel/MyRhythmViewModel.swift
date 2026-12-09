@@ -8,6 +8,10 @@
 import Foundation
 import Observation
 
+/// Prepara o resumo do perfil, os totais de estudo e a lista de temas exibidos em Meu Ritmo.
+///
+/// Crie o modelo com os repositórios de usuário e tema e chame `try viewModel.load()`. A tela lê
+/// `visibleThemes` para respeitar o filtro e a ordenação selecionados.
 @MainActor
 @Observable
 final class MyRhythmViewModel {
@@ -23,6 +27,17 @@ final class MyRhythmViewModel {
 
     /// Ordem escolhida no filtro.
     var sortOrder = "Prioridade"
+    /// Seleciona o grupo de temas visível na lista do Meu Ritmo.
+    ///
+    /// Atribua, por exemplo, `.completed` a `completionFilter`. O modelo compara o progresso de cada tema à
+    /// recomendação do plano.
+    enum CompletionFilter: String, CaseIterable {
+        case all = "Todos"
+        case incomplete = "Não concluídos"
+        case completed = "Concluídos"
+    }
+
+    var completionFilter: CompletionFilter = .all
 
     init(userRepository: UserRepository, themeRepository: ThemeRepository, generateStudyPlanUseCase: GenerateStudyPlanUseCase = GenerateStudyPlanUseCase()) {
         self.userRepository = userRepository
@@ -34,7 +49,16 @@ final class MyRhythmViewModel {
     func load() throws {
         user = try userRepository.fetchProfile()
         themes = try themeRepository.fetchAll()
+        updateStudyPlan()
+    }
 
+    func delete(theme: Theme) throws {
+        try themeRepository.delete(theme: theme)
+        themes.removeAll { $0 === theme }
+        updateStudyPlan()
+    }
+
+    private func updateStudyPlan() {
         guard let user else {
             studyPlan = nil
             return
@@ -83,6 +107,14 @@ final class MyRhythmViewModel {
     }
     
     // MARK: - Lista de temas
+    var visibleThemes: [Theme] {
+        switch completionFilter {
+        case .all: sortedThemes
+        case .incomplete: sortedThemes.filter { progress(for: $0) < 1 }
+        case .completed: sortedThemes.filter { progress(for: $0) >= 1 }
+        }
+    }
+
     /// Temas na ordem escolhida no filtro.
     var sortedThemes: [Theme] {
         switch sortOrder {

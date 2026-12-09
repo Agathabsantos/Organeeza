@@ -8,6 +8,11 @@
 import SwiftUI
 import SwiftData
 
+/// Tela da aba Meu Ritmo. Reúne o resumo do perfil e os cards dos temas, com filtros de conclusão e
+/// opções de ordenação.
+///
+/// Em `AppTabView`, use `MyRhythmView(recommendedMinutes: minutes, viewModel: model)`. O modelo carrega
+/// o resumo e a lista. O dicionário fornece a sugestão em minutos ao abrir o detalhe de um tema.
 struct MyRhythmView: View {
     @Environment(\.modelContext) private var modelContext
     var recommendedMinutes: [UUID: Int] = [:]
@@ -15,6 +20,8 @@ struct MyRhythmView: View {
     @State private var coordinator = Coordinator()
     /// Controla a sheet "Editar meu Ritmo".
     @State private var isShowingEditProfile = false
+    @State private var themeToDelete: Theme?
+    @State private var showsDeleteError = false
     
     var body: some View {
         NavigationStack(path: $coordinator.path) {
@@ -76,13 +83,19 @@ struct MyRhythmView: View {
                 } else {
                     // Título da lista + filtro
                     HStack {
-                        Text("Por \(viewModel.sortOrder.lowercased())")
+                        Text(viewModel.completionFilter == .all ? "Por \(viewModel.sortOrder.lowercased())" : "Temas \(viewModel.completionFilter.rawValue.lowercased())")
                             .font(.system(size: 22, weight: .semibold))
                             .foregroundStyle(Color("LabelColor"))
                         
                         Spacer()
                         
                         Menu {
+                            Picker("Mostrar temas", selection: $viewModel.completionFilter) {
+                                ForEach(MyRhythmViewModel.CompletionFilter.allCases, id: \.self) { filter in
+                                    Text(filter.rawValue).tag(filter)
+                                }
+                            }
+                            Divider()
                             Picker("Ordenar por", selection: $viewModel.sortOrder) {
                                 Text("Prioridade").tag("Prioridade")
                                 Text("Nome").tag("Nome")
@@ -95,22 +108,38 @@ struct MyRhythmView: View {
                                 .frame(width: 44, height: 44)
                         }
                         .glassEffect(.regular.interactive(), in: .circle)
-                        .accessibilityLabel("Ordenar")
+                        .accessibilityLabel("Filtrar e ordenar temas")
                     }
                     
+                    let themes = viewModel.visibleThemes
+                    if themes.isEmpty {
+                        if viewModel.completionFilter == .incomplete {
+                            EmptyStateView(
+                                title: "Todos os temas concluídos",
+                                message: "Você atingiu a sugestão de estudo de cada tema."
+                            )
+                        } else {
+                            EmptyStateView(
+                                title: "Nenhum tema concluído",
+                                message: "Os temas aparecem aqui quando o tempo registrado atinge a sugestão de estudo."
+                            )
+                        }
+                    }
                     VStack(spacing: 16) {
-                        ForEach(viewModel.sortedThemes) { theme in
+                        ForEach(themes) { theme in
                             let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))
                             let suggested = viewModel.formatted(viewModel.suggestedMinutes(for: theme))
-                            NavigationLink(value: Route.themeDetail(theme)) {
+                            ThemeActionsMenu(theme: theme, coordinator: coordinator) {
+                                themeToDelete = theme
+                            } label: {
                                 ThemeProgressCard(
                                     title: theme.title,
                                     subtitle: viewModel.subtitle(for: theme),
-                                    suggestion: "Estudado: \(studied) · Sugestão: \(suggested)",
+                                    studied: studied,
+                                    suggested: suggested,
                                     progress: viewModel.progress(for: theme),
                                     helpLevel: theme.helpLevel
                                 )
-                                .contentShape(Rectangle())
                             }
                         }
                     }
@@ -124,6 +153,28 @@ struct MyRhythmView: View {
         .background(Color("BackgroundColorView"))
         .onAppear {
             try? viewModel.load()
+        }
+        .sheet(item: $coordinator.sheet, onDismiss: {
+            try? viewModel.load()
+        }) { sheet in
+            coordinator.view(for: sheet, repository: ThemeRepository(context: modelContext))
+        }
+        .alert(item: $themeToDelete) { theme in
+            Alert(
+                title: Text("Excluir \(theme.title)?"),
+                message: Text("As avaliações e as sessões de estudo deste tema também serão excluídas."),
+                primaryButton: .destructive(Text("Excluir")) {
+                    do {
+                        try viewModel.delete(theme: theme)
+                    } catch {
+                        showsDeleteError = true
+                    }
+                },
+                secondaryButton: .cancel(Text("Cancelar"))
+            )
+        }
+        .alert("Não foi possível excluir o tema.", isPresented: $showsDeleteError) {
+            Button("OK", role: .cancel) {}
         }
         .sheet(isPresented: $isShowingEditProfile, onDismiss: {
             try? viewModel.load()

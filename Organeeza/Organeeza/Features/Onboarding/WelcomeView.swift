@@ -8,7 +8,11 @@
 import SwiftUI
 import SwiftData
 
-/// Tela de boas-vindas
+/// Tela do primeiro cadastro. Recebe o nome, a quantidade de dias de estudo e o tempo disponível por
+/// dia.
+///
+/// A raiz fornece a view model e conclui o onboarding após o salvamento com
+/// `WelcomeView(onBoardingViewModel: model) { didOnboard = true }`.
 struct WelcomeView: View {
     @State var onBoardingViewModel: OnboardingViewModel
     

@@ -8,6 +8,11 @@
 import Foundation
 import Observation
 
+/// Reúne os dados do primeiro cadastro e converte a disponibilidade diária para minutos antes de criar o
+/// perfil.
+///
+/// Passe `OnboardingViewModel(repository: repository)` para a tela de boas-vindas. A confirmação chama
+/// `save()` e pode apresentar erros de validação ou gravação.
 @MainActor
 @Observable
 final class OnboardingViewModel {

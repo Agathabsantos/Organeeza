@@ -5,11 +5,23 @@
 
 import SwiftUI
 
-/// Card de um tema na lista "Por prioridade" do Meu Ritmo.
+/// Card de um tema na lista do Meu Ritmo. Mostra a dificuldade, a próxima avaliação e o avanço até a
+/// sugestão de estudo.
+///
+/// Passe os tempos já formatados e uma fração de progresso. Ao atingir 1, o card exibe o indicador de
+/// conclusão. A tela envolve o card em `ThemeActionsMenu` para tratar os gestos.
+///
+/// ```swift
+/// ThemeProgressCard(
+///     title: "Física", subtitle: "Prova hoje", studied: "1h",
+///     suggested: "2h", progress: 0.5, helpLevel: 3
+/// )
+/// ```
 struct ThemeProgressCard: View {
     let title: String
     let subtitle: String      // ex.: "Sem avaliações" ou "Prova em 3 dias"
-    let suggestion: String    // ex.: "Sugestão de 4h de estudo"
+    let studied: String
+    let suggested: String
     let progress: Double      // de 0 a 1
     /// Nome da cor do tema nos Assets.
     let helpLevel: Int
@@ -44,10 +56,20 @@ struct ThemeProgressCard: View {
 
             ProgressBar(progress: progress, height: 8)
 
-            Text(suggestion)
-                .font(.system(size: 13))
-                .foregroundStyle(Color("TitleCard"))
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            let isComplete = progress >= 1
+            let status = isComplete ? "Concluído" : "Sugestão: \(suggested)"
+            HStack(spacing: 4) {
+                Text("Estudado: \(studied) · \(status)")
+                if isComplete {
+                    Image(systemName: "checkmark.circle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, Color("LightTerracota"))
+                        .accessibilityHidden(true)
+                }
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(Color("TitleCard"))
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 18)
@@ -77,7 +99,8 @@ struct ThemeProgressCard: View {
     ThemeProgressCard(
         title: "Cálculo II",
         subtitle: "Sem avaliações",
-        suggestion: "Sugestão de 4h de estudo",
+        studied: "1h24",
+        suggested: "4h",
         progress: 0.35,
         helpLevel: 3
     )

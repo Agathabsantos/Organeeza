@@ -8,7 +8,10 @@
 import SwiftUI
 import SwiftData
 
-/// Sheet "Editar meu Ritmo": nome do usuário e disponibilidade de estudo.
+/// Formulário modal do Meu Ritmo para editar nome, avatar e disponibilidade de estudo.
+///
+/// Apresente `EditProfileSheet(viewModel: EditProfileViewModel(repository: repository))` ao tocar no
+/// lápis do resumo. O formulário salva ao confirmar.
 struct EditProfileSheet: View {
     @State var viewModel: EditProfileViewModel
     
