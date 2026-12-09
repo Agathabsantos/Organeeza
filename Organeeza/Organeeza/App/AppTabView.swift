@@ -11,13 +11,27 @@ import SwiftData
 struct AppTabView: View {
     @Environment(\.modelContext) private var modelContext
     
+    @Query private var users: [User]
+    @Query private var themes: [Theme]
+
+    private var recommendedMinutes: [UUID: Int] {
+        let plan = users.first.flatMap { GenerateStudyPlanUseCase().execute(user: $0, themes: themes) }
+        return Dictionary(uniqueKeysWithValues: (plan?.themes ?? []).map { ($0.id, $0.recommendedMinutes) })
+    }
+
     var body: some View {
+        let minutes = recommendedMinutes
+        let timers = themes.reduce(into: [UUID: StudyTimerAttributes.ContentState]()) { states, theme in
+            states[theme.id] = StudyTimerLiveActivity.state(for: theme, recommendedMinutes: minutes[theme.id] ?? 0)
+        }
+
         TabView {
             Tab("Temas", systemImage: "list.clipboard.fill"){
-                ThemeCoordinatorView()
+                ThemeCoordinatorView(recommendedMinutes: minutes)
             }
             Tab("Meu ritmo", systemImage: "waveform.path.ecg") {
                 MyRhythmView(
+                    recommendedMinutes: minutes,
                     viewModel: MyRhythmViewModel(
                         userRepository: UserRepository(context: modelContext),
                         themeRepository: ThemeRepository(context: modelContext)
@@ -26,6 +40,18 @@ struct AppTabView: View {
             }
         }
         .tint(Color("ButtonColor"))
+        .onChange(of: timers, initial: true) { previous, current in
+            let initialSync = previous == current
+            for (id, state) in current where initialSync || previous[id] != state {
+                let start = state.phase.startedAt
+                let beganRunning = start != nil && start != previous[id]?.phase.startedAt
+                StudyTimerLiveActivity.sync(themeID: id, state: state, canStart: beganRunning)
+            }
+            // Reiniciar e salvar encerram a atividade no próprio toque. Aqui tratamos a exclusão do tema.
+            for id in previous.keys where current[id] == nil && !themes.contains(where: { $0.id == id }) {
+                StudyTimerLiveActivity.end(themeID: id)
+            }
+        }
     }
 }
 

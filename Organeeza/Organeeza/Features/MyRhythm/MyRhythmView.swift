@@ -11,6 +11,7 @@ import SwiftData
 /// Aba Meu Ritmo: resumo da semana e temas por prioridade.
 struct MyRhythmView: View {
     @Environment(\.modelContext) private var modelContext
+    var recommendedMinutes: [UUID: Int] = [:]
     @State var viewModel: MyRhythmViewModel
     @State private var coordinator = Coordinator()
     /// Controla a sheet "Editar meu Ritmo".
@@ -23,8 +24,8 @@ struct MyRhythmView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .themeDetail(let theme):
-                        coordinator.view(for: route, repository: ThemeRepository(context: modelContext), recommendedMinutes: viewModel.suggestedMinutes(for: theme)
-                        )
+                        coordinator.view(for: route, repository: ThemeRepository(context: modelContext),
+                                         recommendedMinutes: recommendedMinutes[theme.id] ?? 0)
                     }
                 }
         }

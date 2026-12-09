@@ -89,7 +89,9 @@ final class Coordinator {
                     try repository.saveTimerState(
                         for: theme, accumulatedTime: accumulatedTime, startedAt: startedAt
                     )
-                    StudyTimerLiveActivity.sync(theme: theme, recommendedMinutes: recommendedMinutes)
+                    if startedAt == nil && accumulatedTime == 0 {
+                        StudyTimerLiveActivity.end(themeID: theme.id)
+                    }
                 },
                 saveStudySession: { duration, source in
                     try repository.addStudySession(to: theme, duration: duration, source: source)

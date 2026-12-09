@@ -15,40 +15,35 @@ enum StudyTimerLiveActivity {
     private static var requestedActivities: [UUID: TimerActivity] = [:]
     private static var lastChange: Task<Void, Never>?
 
-    static func sync(theme: Theme, recommendedMinutes: Int) {
+    /// A data da meta permanece ancorada ao início do trecho, inclusive se a redistribuição a mover para o passado.
+    static func state(for theme: Theme, recommendedMinutes: Int) -> StudyTimerAttributes.ContentState? {
         let accumulated = theme.timerAccumulatedTime ?? 0
-        let startedAt = theme.timerStartedAt
-        guard startedAt != nil || accumulated > 0 else {
-            end(themeID: theme.id)
-            return
-        }
+        guard theme.timerStartedAt != nil || accumulated > 0 else { return nil }
 
-        let themeID = theme.id
-        let remaining = max(0, theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes) - accumulated)
+        let balance = TimeInterval(recommendedMinutes) * 60 - theme.recordedStudyTime - accumulated
         let phase: StudyTimerAttributes.Phase
-        if let startedAt {
-            phase = .running(startedAt: startedAt, endsAt: startedAt.addingTimeInterval(remaining))
+        if let start = theme.timerStartedAt {
+            phase = .running(startedAt: start, endsAt: start.addingTimeInterval(balance))
         } else {
-            phase = .paused(remainingSeconds: remaining)
+            phase = .paused(remainingSeconds: balance)
         }
-        let state = StudyTimerAttributes.ContentState(
-            themeTitle: theme.title, colorKey: theme.colorKey, phase: phase
-        )
-        let content = ActivityContent(state: state, staleDate: nil)
+        return .init(themeTitle: theme.title, colorKey: theme.colorKey, phase: phase)
+    }
 
+    static func sync(themeID: UUID, state: StudyTimerAttributes.ContentState, canStart: Bool) {
+        let staleDate = state.phase.overtimeDate.flatMap { $0 > .now ? $0 : nil }
+        let content = ActivityContent(state: state, staleDate: staleDate)
         enqueue {
-            let activities = activities(for: themeID)
-            if startedAt != nil && accumulated == 0 {
-                // Uma nova sessão também limpa cartões deixados por versões anteriores.
-                for activity in activities {
-                    await activity.end(nil, dismissalPolicy: .immediate)
-                }
-            } else if let activity = activities.first(where: { $0.activityState == .active || $0.activityState == .stale }) {
+            let active = activities(for: themeID).filter { $0.activityState == .active || $0.activityState == .stale }
+            if let activity = active.first {
                 await activity.update(content)
+                for duplicate in active.dropFirst() {
+                    await duplicate.end(nil, dismissalPolicy: .immediate)
+                }
                 return
             }
 
-            guard startedAt != nil, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+            guard canStart, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
             do {
                 requestedActivities[themeID] = try TimerActivity.request(
                     attributes: StudyTimerAttributes(themeID: themeID),

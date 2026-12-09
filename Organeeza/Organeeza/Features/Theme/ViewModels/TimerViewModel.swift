@@ -8,9 +8,9 @@
 import Foundation
 import Observation
 
-/// Controla a contagem regressiva de uma sessão de estudo.
+/// Controla o tempo de uma sessão de estudo antes e depois da meta.
 ///
-/// Use ``remainingTime(at:)`` para exibir o cronômetro e ``elapsedTime(at:)``
+/// Use ``studyBalance(at:)`` para exibir o cronômetro e ``elapsedTime(at:)``
 /// para obter a duração estudada na sessão atual. Ambos os valores são expressos em segundos.
 @MainActor
 @Observable
@@ -55,8 +55,7 @@ final class TimerViewModel {
     }
     
     func studyBalance(at date: Date = .now) -> TimeInterval {
-        let savedTime = theme.studySessions.reduce(0) { $0 + $1.duration }
-        return plannedDuration - savedTime - elapsedTime(at: date)
+        plannedDuration - theme.recordedStudyTime - elapsedTime(at: date)
     }
     
     /// Retorna os segundos que faltam para atingir a meta.
@@ -64,7 +63,7 @@ final class TimerViewModel {
     /// Ao atingir a meta, o valor permanece em zero. Se a sessão continuar em andamento,
     /// ``elapsedTime(at:)`` inclui o tempo estudado além da meta.
     func remainingTime(at date: Date = .now) -> TimeInterval {
-        max(0, plannedDuration - elapsedTime(at: date))
+        max(0, studyBalance(at: date))
     }
     
     /// Acumula o tempo estudado até o instante indicado e pausa a contagem.

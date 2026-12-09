@@ -20,5 +20,16 @@ nonisolated struct StudyTimerAttributes: ActivityAttributes {
     enum Phase: Codable, Hashable {
         case running(startedAt: Date, endsAt: Date)
         case paused(remainingSeconds: TimeInterval)
+
+        var startedAt: Date? {
+            guard case let .running(startedAt, _) = self else { return nil }
+            return startedAt
+        }
+
+        /// Na primeira virada de segundo após a meta, o cartão pode apresentar o sinal de excedente.
+        var overtimeDate: Date? {
+            guard case let .running(_, endsAt) = self else { return nil }
+            return endsAt.addingTimeInterval(1)
+        }
     }
 }

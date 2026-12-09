@@ -55,10 +55,13 @@ final class Theme {
     @Relationship(deleteRule: .cascade)
     var studySessions: [StudySession] = []
     
+    var recordedStudyTime: TimeInterval {
+        studySessions.reduce(0) { $0 + $1.duration }
+    }
+
     /// Saldo da recomendação em segundos, antes de descontar o trecho ainda em andamento.
     func remainingStudyBudget(recommendedMinutes: Int) -> TimeInterval {
-        let recordedTime = studySessions.reduce(0) { $0 + $1.duration }
-        return max(0, TimeInterval(recommendedMinutes) * 60 - recordedTime)
+        max(0, TimeInterval(recommendedMinutes) * 60 - recordedStudyTime)
     }
 
     /// Uma propriedade calculada que retorna se o ``Theme`` possui ou não uma avaliação, verificando se a lista de avaliações não esta vazia

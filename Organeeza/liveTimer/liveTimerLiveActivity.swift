@@ -11,19 +11,26 @@ import SwiftUI
 
 private struct TimerReadout: View {
     let phase: StudyTimerAttributes.Phase
+    let isStale: Bool
 
     var body: some View {
         switch phase {
-        case let .running(startedAt, endsAt):
-            Text(timerInterval: startedAt...endsAt, countsDown: true)
-                .monospacedDigit()
+        case let .running(_, endsAt):
+            let isOvertime = isStale || Date.now.timeIntervalSince(endsAt) >= 1
+            let timer = Text(endsAt, style: .timer)
+            if isOvertime {
+                Text("+\(timer)").monospacedDigit()
+            } else {
+                timer.monospacedDigit()
+            }
 
-        case let .paused(remainingSeconds):
-            let seconds = remainingSeconds.rounded(.up)
-            Text(Duration.seconds(seconds).formatted(
-                .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond)
-            ))
-            .monospacedDigit()
+        case let .paused(balance):
+            let seconds = balance.rounded(.up)
+            let duration = Duration.seconds(abs(seconds)).formatted(
+                .time(pattern: abs(seconds) >= 3600 ? .hourMinuteSecond : .minuteSecond)
+            )
+            Text((seconds < 0 ? "+" : "") + duration)
+                .monospacedDigit()
         }
     }
 }
@@ -45,11 +52,11 @@ struct liveTimerLiveActivity: Widget {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .trailing, spacing: 5) {
-                    Text("Tempo restante")
+                    Text("Cronômetro")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    TimerReadout(phase: context.state.phase)
+                    TimerReadout(phase: context.state.phase, isStale: context.isStale)
                         .font(.title2.weight(.semibold))
                         .multilineTextAlignment(.trailing)
                         .lineLimit(1)
@@ -70,7 +77,7 @@ struct liveTimerLiveActivity: Widget {
                     Image(systemName: "timer")
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TimerReadout(phase: context.state.phase)
+                    TimerReadout(phase: context.state.phase, isStale: context.isStale)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.state.themeTitle)
@@ -78,7 +85,7 @@ struct liveTimerLiveActivity: Widget {
             } compactLeading: {
                 Image(systemName: "timer")
             } compactTrailing: {
-                TimerReadout(phase: context.state.phase)
+                TimerReadout(phase: context.state.phase, isStale: context.isStale)
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
                     .multilineTextAlignment(.trailing)
