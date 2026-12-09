@@ -50,13 +50,19 @@ struct MyRhythmView: View {
                         .foregroundStyle(Color("ViewSubtitleColor"))
                 }
                 
+                let studied = viewModel.totalStudiedMinutes
+                let goal = viewModel.totalMinutes
+                let extra = studied - goal
+                
                 // Resumo da semana (dados de exemplo)
                 RhythmSummaryCard(
                     userName: viewModel.userName,
                     avatar: viewModel.user?.avatar ?? .lightTerracota,
                     days: viewModel.studyDayCount,
-                    studiedText: viewModel.formatted(viewModel.totalStudiedMinutes),
-                    goalText: "de \(viewModel.formatted(viewModel.totalMinutes))",
+                    studiedText: StudyTimeFormatter.format(extra > 0 ? extra : studied),
+                    goalText: extra > 0
+                        ? "além das \(StudyTimeFormatter.format(goal))"
+                        : "de \(StudyTimeFormatter.format(goal))",
                     progress: viewModel.totalProgress
                 ) {
                     isShowingEditProfile = true

@@ -33,9 +33,7 @@ struct ThemeDetailView: View {
         self.recommendedMinutes = recommendedMinutes
         self.saveStudySession = saveStudySession
         
-        let plannedDuration = theme.remainingStudyBudget(
-            recommendedMinutes: recommendedMinutes
-        )
+        let plannedDuration = TimeInterval(recommendedMinutes) * 60
         
         self._timerViewModel = State(
             initialValue: TimerViewModel(
@@ -112,8 +110,8 @@ struct ThemeDetailView: View {
             .padding(.bottom, 24)
         }
         .background(Color("BackgroundColorView"))
-        .onChange(of: theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes), initial: true) { _, budget in
-            timerViewModel.plannedDuration = budget
+        .onChange(of: recommendedMinutes, initial: true) { _, minutes in
+            timerViewModel.plannedDuration = TimeInterval(minutes) * 60
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

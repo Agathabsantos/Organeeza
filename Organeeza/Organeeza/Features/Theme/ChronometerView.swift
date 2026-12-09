@@ -51,10 +51,15 @@ struct ChronometerView: View {
     var body: some View {
         VStack(spacing: 40) {
             // Anel com o tempo no meio
-            TimelineView(.animation(minimumInterval: 1, paused: !timerViewModel.isRunning)) { _ in
-                let remaining = timerViewModel.remainingTime()
+            TimelineView(.animation(minimumInterval: 1, paused: !timerViewModel.isRunning)) { context in
+                let balance = timerViewModel.studyBalance(at: context.date)
                 let goal = timerViewModel.plannedDuration
-                let progress = goal > 0 ? max(0, 1 - remaining / goal) : 0
+                let goalText = StudyTimeFormatter.format(Int(goal / 60))
+
+                let displaySeconds = balance.rounded(.up)
+                let isOvertime = displaySeconds < 0
+                let clockText = (isOvertime ? "+" : "") + timeText(abs(displaySeconds))
+                let progress = goal > 0 ? min(1, max(0, 1 - balance / goal)) : 0
                 
                 ZStack {
                     Circle()
@@ -67,13 +72,13 @@ struct ChronometerView: View {
                         .animation(.linear, value: progress)
                     
                     VStack(spacing: 8) {
-                        Text(timeText(remaining))
+                        Text(clockText)
                             .font(.system(size: 52, weight: .light))
                             .monospacedDigit()
                             .foregroundStyle(Color("LabelColor"))
 
                         // Tempo total planejado para a sessão (ex.: "de 4h30min")
-                        Text("de \(StudyTimeFormatter.format(Int(goal / 60)))")
+                        Text(isOvertime ? "além das \(goalText)" : "de \(goalText)")
                             .font(.system(size: 20))
                             .foregroundStyle(Color("ViewSubtitleColor"))
                     }

@@ -54,6 +54,11 @@ final class TimerViewModel {
         return accumulatedTime + currentInterval
     }
     
+    func studyBalance(at date: Date = .now) -> TimeInterval {
+        let savedTime = theme.studySessions.reduce(0) { $0 + $1.duration }
+        return plannedDuration - savedTime - elapsedTime(at: date)
+    }
+    
     /// Retorna os segundos que faltam para atingir a meta.
     ///
     /// Ao atingir a meta, o valor permanece em zero. Se a sessão continuar em andamento,
