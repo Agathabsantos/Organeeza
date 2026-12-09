@@ -9,6 +9,9 @@ import SwiftUI
 import SwiftData
 
 /// Formulário de criação ou edição de um tema.
+///
+/// O coordenador apresenta `ThemeFormView(formViewModel: model)` em uma sheet. Crie a view model com o
+/// tema existente para editar ou apenas com o repositório para cadastrar.
 struct ThemeFormView: View {
     @State var formViewModel: ThemeFormViewModel
 
@@ -95,6 +98,9 @@ struct ThemeFormView: View {
 }
 
 /// Campos usados no cadastro e na edição do tema selecionado.
+///
+/// Dentro de `ThemeFormView`, use `ThemeFormFields(formViewModel: formViewModel)`. Os campos escrevem no
+/// mesmo rascunho que a tela valida ao salvar.
 struct ThemeFormFields: View {
     @Bindable var formViewModel: ThemeFormViewModel
     @Environment(\.formStyle) private var formStyle

@@ -9,6 +9,11 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
+/// Componente da Live Activity que desenha o relógio em execução, pausado ou além da meta.
+///
+/// Nas apresentações da extensão, use
+/// `TimerReadout(phase: context.state.phase, isStale: context.isStale)`. O sinal de excedente acompanha
+/// a fase recebida.
 private struct TimerReadout: View {
     let phase: StudyTimerAttributes.Phase
     let isStale: Bool
@@ -35,6 +40,11 @@ private struct TimerReadout: View {
     }
 }
 
+/// Configuração da Live Activity que apresenta o cronômetro do tema na tela bloqueada e na Dynamic
+/// Island.
+///
+/// Registre `liveTimerLiveActivity()` no bundle da extensão. O WidgetKit associa a configuração às
+/// atividades criadas com `StudyTimerAttributes`.
 struct liveTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: StudyTimerAttributes.self) { context in

@@ -8,6 +8,10 @@
 import WidgetKit
 import SwiftUI
 
+/// Fornece as entradas do widget de exemplo da extensão, com horário e emoji.
+///
+/// O WidgetKit consulta `Provider()` por meio da configuração de `liveTimer` para obter a prévia e a
+/// sequência de entradas.
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> SimpleEntry {
         SimpleEntry(date: Date(), emoji: "😀")
@@ -38,11 +42,18 @@ struct Provider: TimelineProvider {
 //    }
 }
 
+/// Amostra de horário e emoji usada na linha do tempo do widget de exemplo.
+///
+/// Crie `SimpleEntry(date: .now, emoji: "😀")` no provedor ou na preview do widget.
 struct SimpleEntry: TimelineEntry {
     let date: Date
     let emoji: String
 }
 
+/// Componente que desenha o horário e o emoji de uma entrada do widget de exemplo.
+///
+/// Na configuração do widget, use `liveTimerEntryView(entry: entry)` com a entrada entregue pelo
+/// WidgetKit.
 struct liveTimerEntryView : View {
     var entry: Provider.Entry
 
@@ -57,6 +68,10 @@ struct liveTimerEntryView : View {
     }
 }
 
+/// Widget de exemplo da extensão, alimentado pela linha do tempo de `Provider`.
+///
+/// O bundle registra `liveTimer()` e `liveTimerLiveActivity()` como configurações distintas. O
+/// cronômetro do tema usa a segunda.
 struct liveTimer: Widget {
     let kind: String = "liveTimer"
 

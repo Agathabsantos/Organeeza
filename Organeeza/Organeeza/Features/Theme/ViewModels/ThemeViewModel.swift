@@ -8,7 +8,10 @@
 import Foundation
 import SwiftData
 
-/// Responsável pelo gerenciamento de exclusão de temas na tela.
+/// Executa a exclusão de temas solicitada pela grade de pastas.
+///
+/// A aba injeta `ThemeViewModel(repository: repository)` em `ThemeView`. Após confirmar, a tela chama
+/// `try themeViewModel.delete(theme: theme)`.
 @MainActor
 @Observable
 final class ThemeViewModel {
