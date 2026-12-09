@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-/// Definição do tempo disponível por semana
 struct AvailableTimeView: View {
     var body: some View {
         Text("Tempo disponível")

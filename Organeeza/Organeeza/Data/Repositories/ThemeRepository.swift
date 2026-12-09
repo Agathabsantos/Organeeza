@@ -48,7 +48,12 @@ struct ThemeRepository {
         }
     }
     
-    /// Registra uma sessão de estudo no tema, com a duração em segundos.
+    /// Acrescenta uma sessão ao histórico do tema. A duração é recebida em segundos.
+    ///
+    /// Cada lançamento manual aceita de 1 minuto a 23h59, inclusive. É possível fazer vários
+    /// lançamentos no mesmo dia. Uma sessão medida pelo cronômetro pode ultrapassar 24 horas.
+    /// Ao salvá-la, a mesma transação registra a duração e zera o tempo da sessão em andamento
+    /// para que esses segundos sejam contabilizados uma única vez.
     func addStudySession(to theme: Theme, duration: TimeInterval, source: StudySessionSource = .manual) throws {
         guard duration.isFinite, duration > 0 else {
             throw ThemeRepositoryError.invalidStudyDuration
@@ -69,7 +74,11 @@ struct ThemeRepository {
         }
     }
     
-    /// Salva o estado atual do cronômetro associado ao tema.
+    /// Persiste o tempo acumulado e o início do trecho atual para permitir pausar e retomar o cronômetro.
+    ///
+    /// Ao reiniciar, o histórico salvo determina a meta do relógio. Se esse histórico já atingiu a meta,
+    /// ela é preservada para manter o excedente. Se ainda falta estudar ou o histórico está zerado,
+    /// o relógio volta a usar a sugestão atual do plano.
     func saveTimerState(for theme: Theme, accumulatedTime: TimeInterval, startedAt: Date?
     ) throws {
         try context.transaction {
@@ -115,7 +124,8 @@ struct ThemeRepository {
     ///
     /// - Parameter theme: O tema de estudo que será apagado.
     /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
-    ///  > Attention: Deletar um tema deleta as avaliações vinculadas a ele, pois estão configuradas como uma relação de cascata
+    ///  > Important: O SwiftData também exclui as avaliações e as sessões ligadas ao tema por cascata.
+    ///  Ao recalcular o resumo do perfil, essas sessões deixam de compor o total estudado.
     func delete(theme: Theme) throws {
         try context.transaction {
             context.delete(theme)

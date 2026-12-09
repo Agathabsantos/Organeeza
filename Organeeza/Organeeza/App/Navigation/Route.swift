@@ -27,7 +27,6 @@ enum Sheet: Identifiable {
     /// Registro manual de tempo de estudo
     case manualTime(Theme)
     
-    /// Edição do nome e das horas semanais do usuário.
     case editProfile
     
     var id: String {

@@ -199,7 +199,9 @@ struct StudyCalculator {
 ///   Retorna `nil` caso o tempo disponível seja inválido ou algum nível de dificuldade não possua peso correspondente.
 ///   Retorna um array vazio caso não existam temas.
 ///
-/// - Important: A distribuição considera exclusivamente os pesos de dificuldade. A urgência e a prioridade manual influenciam a classificação dos temas, mas não a quantidade de minutos.
+/// - Important: O peso de dificuldade define a proporção de minutos de cada tema. Se dois temas
+///   tiverem o mesmo resto fracionário, o que vier primeiro em `helpLevels` recebe o minuto extra primeiro.
+///   Ao gerar o plano, essa ordem corresponde à classificação por prioridade.
     
     func distributeMinutes(totalAvailableMinutes: Int, helpLevels: [Int]) -> [Int]? {
 

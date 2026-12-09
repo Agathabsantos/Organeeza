@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 
-/// Aba Meu Ritmo: resumo da semana e temas por prioridade.
 struct MyRhythmView: View {
     @Environment(\.modelContext) private var modelContext
     var recommendedMinutes: [UUID: Int] = [:]
@@ -46,7 +45,7 @@ struct MyRhythmView: View {
                         TipsButton(tips: ScreenTip.rhythmTips)
                     }
                     
-                    Text("Acompanhe seu ritmo")
+                    Text("Acompanhe seu ritmo de estudo")
                         .font(.system(size: 15))
                         .foregroundStyle(Color("ViewSubtitleColor"))
                 }
@@ -55,7 +54,6 @@ struct MyRhythmView: View {
                 let goal = viewModel.totalMinutes
                 let extra = studied - goal
                 
-                // Resumo da semana (dados de exemplo)
                 RhythmSummaryCard(
                     userName: viewModel.userName,
                     avatar: viewModel.user?.avatar ?? .lightTerracota,
@@ -100,7 +98,6 @@ struct MyRhythmView: View {
                         .accessibilityLabel("Ordenar")
                     }
                     
-                    // Temas (dados de exemplo)
                     VStack(spacing: 16) {
                         ForEach(viewModel.sortedThemes) { theme in
                             let studied = viewModel.formatted(viewModel.studiedMinutes(for: theme))

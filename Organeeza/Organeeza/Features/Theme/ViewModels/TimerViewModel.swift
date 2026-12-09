@@ -22,7 +22,7 @@ final class TimerViewModel {
     var accumulatedTime: TimeInterval { theme.timerAccumulatedTime ?? 0 }
     var startedAt: Date? { theme.timerStartedAt }
 
-    /// Meta de tempo atribuída a esta sessão, em segundos.
+    /// Sugestão atual do plano para o tema inteiro, em segundos.
     var plannedDuration: TimeInterval
 
     init(
@@ -53,6 +53,10 @@ final class TimerViewModel {
     
     var timerGoalDuration: TimeInterval { theme.timerGoalDuration ?? plannedDuration }
 
+    /// Saldo em segundos entre a meta do relógio e o tempo estudado no tema.
+    ///
+    /// Desconta o histórico salvo e o tempo da sessão atual. Um saldo positivo indica quanto falta.
+    /// Zero marca o instante da virada, e um saldo negativo indica quanto já foi estudado além da meta.
     func studyBalance(at date: Date = .now) -> TimeInterval {
         timerGoalDuration - theme.recordedStudyTime - elapsedTime(at: date)
     }
@@ -72,7 +76,7 @@ final class TimerViewModel {
         try saveTimerState(elapsedTime(at: date), nil)
     }
     
-    /// Zera o tempo estudado e deixa o cronômetro parado, pronto para recomeçar com a mesma meta.
+    /// Descarta a sessão atual e para o cronômetro. As sessões já salvas permanecem no histórico.
     func reset() throws {
         try saveTimerState(0, nil)
     }

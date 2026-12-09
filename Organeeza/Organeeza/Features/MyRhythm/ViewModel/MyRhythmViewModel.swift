@@ -55,12 +55,16 @@ final class MyRhythmViewModel {
         user?.studyDayCount ?? 0
     }
 
-    /// Tempo total do período: minutos por dia × quantidade de dias.
+    /// Meta do plano atual, em minutos. Por exemplo, sete dias de quatro horas dão uma meta de 1.680 minutos.
     var totalMinutes: Int {
         (user?.availableMinutesPerDay ?? 0) * studyDayCount
     }
     
-    /// Soma o tempo de todas as sessões antes de converter para minutos completos.
+    /// Total de minutos estudados em todo o histórico dos temas cadastrados, independentemente da data de registro.
+    ///
+    /// Entradas manuais e sessões do cronômetro entram na soma quando são salvas.
+    /// A conversão para minutos ocorre após somar os segundos de todos os temas.
+    /// Por exemplo, 40 segundos em Física e 40 em Química contam como um minuto no perfil.
     var totalStudiedMinutes: Int {
         var seconds: TimeInterval = 0
 
@@ -130,9 +134,10 @@ final class MyRhythmViewModel {
         return Int(totalSeconds / 60)
     }
     
-    /// Calcula a parcela do tempo de todo o período destinada ao tema, em minutos.
+    /// Consulta no plano a duração total sugerida para o tema, em minutos.
     ///
-    /// Multiplica ``totalMinutes`` pelo nível de ajuda do tema e divide pela soma dos níveis dos temas carregados. A divisão inteira descarta a fração de minuto de cada tema, de modo que a soma das sugestões pode ficar abaixo do total. Se a soma dos níveis for zero, retorna zero.
+    /// O plano divide os minutos disponíveis conforme os pesos de dificuldade e distribui os minutos
+    /// que sobram do arredondamento. A consulta retorna zero quando o tema ainda não tem recomendação.
     func suggestedMinutes(for theme: Theme) -> Int {
         studyPlan?.themes.first{$0.id == theme.id}?.recommendedMinutes ?? 0
     }
