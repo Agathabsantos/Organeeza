@@ -8,6 +8,10 @@
 
 import SwiftUI
 
+/// Tela animada que aparece durante a abertura do app.
+///
+/// A raiz exibe `SplashView()` enquanto decide quando apresentar o cadastro ou as abas. A própria view
+/// mantém o estado visual dos hexágonos.
 struct SplashView: View {
     
     @State private var viewModel = SplashViewModel()

@@ -7,9 +7,16 @@
 
 import SwiftUI
 
-/// Mini sheet para escolher um tempo em horas e minutos.
+/// Seletor modal de horas e minutos usado para registrar tempo manual no cronômetro.
 ///
-/// Usada em "Tempo disponível" (boas-vindas) e "Inserir tempo manualmente" (cronômetro).
+/// Apresente em uma sheet e passe os bindings da tela. Ao confirmar, a ação recebe a duração em segundos
+/// e pode lançar um erro de gravação.
+///
+/// ```swift
+/// TimePickerSheet(title: "Inserir tempo", hours: $hours, minutes: $minutes) { duration in
+///     try saveStudySession(duration, .manual)
+/// }
+/// ```
 struct TimePickerSheet: View {
     let title: String
     @Binding var hours: Int

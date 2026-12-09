@@ -8,12 +8,18 @@
 import Foundation
 
 /// Uma dica exibida no popover de ajuda.
+///
+/// Monte cada item com o nome de um SF Symbol, um título e uma orientação. Para exibir uma coleção
+/// pronta, use `TipsButton(tips: ScreenTip.rhythmTips)`.
 struct ScreenTip {
     let icon: String
     let title: String
     let message: String
 }
 
+/// Agrupa as dicas na ordem de leitura de cada tela.
+///
+/// Passe `themeTips`, `rhythmTips` ou `chronometerTips` ao componente de ajuda correspondente.
 extension ScreenTip {
     static let themeTips: [ScreenTip] = [
         ScreenTip(icon: "folder",
@@ -26,8 +32,8 @@ extension ScreenTip {
                   title: "Estude com o cronômetro",
                   message: "Abra um tema para iniciar o cronômetro. O tempo continua contando mesmo se você sair da tela."),
         ScreenTip(icon: "hand.tap",
-                  title: "Excluir um tema",
-                  message: "Pressione e segure a pasta do tema para excluí-lo.")
+                  title: "Ações do tema",
+                  message: "Toque na pasta para abrir o tema. Toque e segure para ver as opções de abrir, editar ou excluir.")
     ]
 
     static let rhythmTips: [ScreenTip] = [
@@ -41,8 +47,8 @@ extension ScreenTip {
                   title: "Sugestão por tema",
                   message: "Seu tempo disponível é dividido entre os temas de acordo com a dificuldade que você indicou para cada um."),
         ScreenTip(icon: "line.3.horizontal.decrease",
-                  title: "Ordene a lista",
-                  message: "Use o filtro para ordenar os temas por prioridade, nome ou data da prova.")
+                  title: "Filtre e ordene a lista",
+                  message: "Escolha quais temas mostrar: todos, não concluídos ou concluídos. Você pode ordenar cada lista por prioridade, nome ou data da prova.")
     ]
 
     /// Dicas da aba Cronômetro, no detalhe do tema.

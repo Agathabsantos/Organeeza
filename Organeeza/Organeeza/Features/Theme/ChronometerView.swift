@@ -9,6 +9,13 @@ import SwiftUI
 ///
 /// Mostra um anel de progresso com o tempo da sessão e os botões
 /// para iniciar, pausar, reiniciar, salvar ou inserir tempo manualmente.
+///
+/// O detalhe fornece a cor, a mesma view model da sessão e a ação que grava a duração em segundos com
+/// sua origem.
+///
+/// ```swift
+/// ChronometerView(color: theme.colorKey, timerViewModel: timerViewModel, saveStudySession: saveStudySession)
+/// ```
 struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
