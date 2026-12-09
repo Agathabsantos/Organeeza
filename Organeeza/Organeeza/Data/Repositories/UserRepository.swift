@@ -7,13 +7,19 @@
 
 import SwiftData
 
-/// Um enum de Error da UserRepository, onde enumera possiveis erros do repositório
+/// Indica a tentativa de cadastrar um segundo perfil no banco local.
+///
+/// A criação pelo `UserRepository` lança `userAlreadyExists` quando já existe um perfil. Para editar o
+/// cadastro existente, use o método de atualização.
 enum UserRepositoryError: Error {
     case userAlreadyExists
 }
 
 /// Centraliza a criação, a consulta e o salvamento do perfil local do estudante.
 /// A criação admite um único perfil. Na edição, o repositório valida os dados antes de alterar o perfil carregado e salva os campos junto com a chave do avatar.
+///
+/// Crie `UserRepository(context: modelContext)` na raiz do fluxo e passe-o à view model de cadastro ou
+/// de edição de perfil.
 struct UserRepository {
     private let context: ModelContext
     

@@ -8,11 +8,19 @@
 import SwiftData
 import Foundation
 
+/// Informa como a duração da sessão foi medida.
+///
+/// Passe `.manual` ou `.timer` a `addStudySession(to:duration:source:)`. A origem define a validação da
+/// duração e se o estado do cronômetro deve ser zerado ao salvar.
 enum StudySessionSource {
     case manual
     case timer
 }
 
+/// Falhas de domínio ao registrar uma duração inválida ou remover uma avaliação que não pertence ao
+/// tema.
+///
+/// Trate esses casos ao chamar `addStudySession` ou `removeExam` no repositório.
 enum ThemeRepositoryError: Error {
     case examNotFound
     case invalidStudyDuration
@@ -135,7 +143,7 @@ struct ThemeRepository {
     /// Remove uma avaliação existente de um tema
     ///
     ///  - Parameter exam: Recebe uma avaliação que será removida.
-    ///  - Parameter from theme: Indica de qual Tema a avaliação será removida
+    ///  - Parameter theme: Tema ao qual a avaliação pertence.
     ///  - Throws: Lança um erro caso a avaliação não seja encontrada
     ///  bem como se falhar para salvar o contexto no SwiftData.
     func removeExam(_ exam: Exam, from theme: Theme) throws {

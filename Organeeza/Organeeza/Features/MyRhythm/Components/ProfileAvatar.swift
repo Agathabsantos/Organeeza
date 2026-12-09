@@ -6,6 +6,9 @@
 import SwiftUI
 
 /// Exibe o avatar escolhido para o perfil.
+///
+/// Use `ProfileAvatar(avatar: user.avatar)` no resumo do perfil. Na edição, acrescente
+/// `size: 112, showsPencilBadge: true` para identificar o seletor.
 struct ProfileAvatar: View {
     static let outlineColor = Color("LightYellow")
 

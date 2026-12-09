@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// Seletor de avatar da edição de perfil. Ao tocar na imagem atual, a pessoa pode escolher outra na
+/// grade.
+///
+/// Em `EditProfileSheet`, use `AvatarPicker(selectedAvatar: $viewModel.selectedAvatar)`. A seleção
+/// altera o rascunho que o formulário salvará.
 struct AvatarPicker: View {
     @Binding var selectedAvatar: Avatar
     @State private var isChoosingAvatar = false
