@@ -10,6 +10,10 @@ import Observation
 
 @Observable
 
+/// Fornece os hexágonos da animação de abertura e o estado que controla sua entrada.
+///
+/// A `SplashView` mantém uma instância em `@State`, percorre `hexagons` e ativa `showHexagons` quando
+/// aparece.
 class SplashViewModel {
     
     var showHexagons = false

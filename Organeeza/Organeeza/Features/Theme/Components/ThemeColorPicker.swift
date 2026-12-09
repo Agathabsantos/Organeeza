@@ -7,7 +7,10 @@
 
 import SwiftUI
 
-/// Fileira de bolinhas para escolher a cor de um tema.
+/// Seletor da cor de uma pasta no formulário de tema.
+///
+/// Use `ThemeColorPicker(selection: $formViewModel.colorKey)` nos campos do formulário. O binding recebe
+/// a chave da cor no catálogo de assets.
 struct ThemeColorPicker: View {
     /// Nome da cor escolhida nos Assets.
     @Binding var selection: String

@@ -7,7 +7,10 @@
 
 import SwiftUI
 
-/// Registro manual de tempo de estudo
+/// Tela de exemplo que recebe um tema e exibe o título de tempo manual.
+///
+/// Para visualizar o esboço, use `ManualTimeView(theme: theme)`. O lançamento usado pelo cronômetro é
+/// feito em `TimePickerSheet`.
 struct ManualTimeView: View {
     let theme: Theme
 

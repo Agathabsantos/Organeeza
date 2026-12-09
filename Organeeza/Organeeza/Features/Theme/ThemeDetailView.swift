@@ -9,6 +9,10 @@ import SwiftUI
 import SwiftData
 
 /// Detalhe de um tema, com edição sob demanda e acesso ao cronômetro.
+///
+/// Para abrir esta tela em Temas ou Meu Ritmo, use `coordinator.push(.themeDetail(theme))`. O
+/// coordenador injeta o tema, os minutos recomendados e as ações que salvam o relógio e as sessões no
+/// repositório.
 struct ThemeDetailView: View {
     @State var formViewModel: ThemeFormViewModel
     @State private var timerViewModel: TimerViewModel
@@ -33,9 +37,7 @@ struct ThemeDetailView: View {
         self.recommendedMinutes = recommendedMinutes
         self.saveStudySession = saveStudySession
         
-        let plannedDuration = theme.remainingStudyBudget(
-            recommendedMinutes: recommendedMinutes
-        )
+        let plannedDuration = TimeInterval(recommendedMinutes) * 60
         
         self._timerViewModel = State(
             initialValue: TimerViewModel(
@@ -46,7 +48,10 @@ struct ThemeDetailView: View {
         )
     }
     
-    /// Abas do segmented control.
+    /// Identifica a seção exibida no detalhe do tema.
+    ///
+    /// O seletor escreve em `selectedTab`. Use `.theme` para os dados da matéria e `.chronometer` para a
+    /// sessão de estudo.
     enum DetailTab: String, CaseIterable {
         case theme = "Tema"
         case chronometer = "Cronômetro"
@@ -112,8 +117,8 @@ struct ThemeDetailView: View {
             .padding(.bottom, 24)
         }
         .background(Color("BackgroundColorView"))
-        .onChange(of: theme.remainingStudyBudget(recommendedMinutes: recommendedMinutes), initial: true) { _, budget in
-            timerViewModel.plannedDuration = budget
+        .onChange(of: recommendedMinutes, initial: true) { _, minutes in
+            timerViewModel.plannedDuration = TimeInterval(minutes) * 60
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

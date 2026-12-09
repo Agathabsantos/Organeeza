@@ -6,6 +6,9 @@
 import SwiftUI
 
 /// Forma de hexágono (favo de mel), usada como decoração nos cards.
+///
+/// No fundo do card de resumo, use `Hexagon().fill(Color("MyRhythmVCardHoneyCombCellColor"))` e defina o
+/// tamanho com `frame`.
 struct Hexagon: Shape {
     func path(in rect: CGRect) -> Path {
         let w = rect.width

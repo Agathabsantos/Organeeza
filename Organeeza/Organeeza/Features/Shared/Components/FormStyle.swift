@@ -7,8 +7,10 @@
 
 import SwiftUI
 
-/// Onde o formulário está: direto na tela ou dentro de uma sheet.
-/// Cada lugar usa cores diferentes nos campos.
+/// Define a paleta dos campos conforme o formulário esteja na tela principal ou em uma sheet.
+///
+/// Na raiz do formulário modal, aplique `.environment(\.formStyle, .sheet)`. Os campos descendentes
+/// consultam o estilo para desenhar o fundo e a borda.
 enum FormStyle {
     case view
     case sheet
@@ -24,6 +26,9 @@ enum FormStyle {
     }
 }
 
+/// Disponibiliza o estilo compartilhado pelos campos de formulário no ambiente SwiftUI.
+///
+/// Leia `@Environment(\.formStyle)` em um campo. O valor padrão é `.view`.
 extension EnvironmentValues {
     /// Estilo do formulário atual. O padrão é `.view`.
     @Entry var formStyle: FormStyle = .view

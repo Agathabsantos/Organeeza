@@ -8,11 +8,19 @@
 import SwiftData
 import Foundation
 
+/// Informa como a duração da sessão foi medida.
+///
+/// Passe `.manual` ou `.timer` a `addStudySession(to:duration:source:)`. A origem define a validação da
+/// duração e se o estado do cronômetro deve ser zerado ao salvar.
 enum StudySessionSource {
     case manual
     case timer
 }
 
+/// Falhas de domínio ao registrar uma duração inválida ou remover uma avaliação que não pertence ao
+/// tema.
+///
+/// Trate esses casos ao chamar `addStudySession` ou `removeExam` no repositório.
 enum ThemeRepositoryError: Error {
     case examNotFound
     case invalidStudyDuration
@@ -48,9 +56,18 @@ struct ThemeRepository {
         }
     }
     
-    /// Registra uma sessão de estudo no tema, com a duração em segundos.
+    /// Acrescenta uma sessão ao histórico do tema. A duração é recebida em segundos.
+    ///
+    /// Cada lançamento manual aceita de 1 minuto a 23h59, inclusive. É possível fazer vários
+    /// lançamentos no mesmo dia. Uma sessão medida pelo cronômetro pode ultrapassar 24 horas.
+    /// Ao salvá-la, a mesma transação registra a duração e zera o tempo da sessão em andamento
+    /// para que esses segundos sejam contabilizados uma única vez.
     func addStudySession(to theme: Theme, duration: TimeInterval, source: StudySessionSource = .manual) throws {
         guard duration.isFinite, duration > 0 else {
+            throw ThemeRepositoryError.invalidStudyDuration
+        }
+
+        if source == .manual, !(60...TimeInterval(23 * 3600 + 59 * 60)).contains(duration) {
             throw ThemeRepositoryError.invalidStudyDuration
         }
 
@@ -65,12 +82,20 @@ struct ThemeRepository {
         }
     }
     
-    /// Salva o estado atual do cronômetro associado ao tema.
+    /// Persiste o tempo acumulado e o início do trecho atual para permitir pausar e retomar o cronômetro.
+    ///
+    /// Ao reiniciar, o histórico salvo determina a meta do relógio. Se esse histórico já atingiu a meta,
+    /// ela é preservada para manter o excedente. Se ainda falta estudar ou o histórico está zerado,
+    /// o relógio volta a usar a sugestão atual do plano.
     func saveTimerState(for theme: Theme, accumulatedTime: TimeInterval, startedAt: Date?
     ) throws {
         try context.transaction {
             theme.timerAccumulatedTime = accumulatedTime
             theme.timerStartedAt = startedAt
+            if startedAt == nil, accumulatedTime == 0, let goal = theme.timerGoalDuration,
+               theme.recordedStudyTime < goal || theme.recordedStudyTime == 0 {
+                theme.timerGoalDuration = nil
+            }
         }
     }
     
@@ -107,7 +132,8 @@ struct ThemeRepository {
     ///
     /// - Parameter theme: O tema de estudo que será apagado.
     /// - Throws: Lança um erro do SwiftData se o salvamento falhar.
-    ///  > Attention: Deletar um tema deleta as avaliações vinculadas a ele, pois estão configuradas como uma relação de cascata
+    ///  > Important: O SwiftData também exclui as avaliações e as sessões ligadas ao tema por cascata.
+    ///  Ao recalcular o resumo do perfil, essas sessões deixam de compor o total estudado.
     func delete(theme: Theme) throws {
         try context.transaction {
             context.delete(theme)
@@ -117,7 +143,7 @@ struct ThemeRepository {
     /// Remove uma avaliação existente de um tema
     ///
     ///  - Parameter exam: Recebe uma avaliação que será removida.
-    ///  - Parameter from theme: Indica de qual Tema a avaliação será removida
+    ///  - Parameter theme: Tema ao qual a avaliação pertence.
     ///  - Throws: Lança um erro caso a avaliação não seja encontrada
     ///  bem como se falhar para salvar o contexto no SwiftData.
     func removeExam(_ exam: Exam, from theme: Theme) throws {

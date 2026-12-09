@@ -8,6 +8,10 @@
 import SwiftData
 import Foundation
 
+/// Falhas de validação do título ou do nível de ajuda de um tema.
+///
+/// A criação e a edição podem lançar esses erros. O formulário usa a descrição localizada para orientar
+/// a correção do campo.
 enum ThemeError: LocalizedError {
     case invalidTitle
     case titleTooLong
@@ -26,6 +30,10 @@ enum ThemeError: LocalizedError {
 ///
 /// O estudante pode cadastrar um tema sem avaliações e adicionar
 /// instâncias de ``Exam`` conforme as datas forem definidas.
+///
+/// Para cadastrar, crie `try Theme(title: "Física", helpLevel: 3, colorKey: "LightCyan")` e passe o
+/// resultado a `ThemeRepository.add(_:)`. O detalhe usa o mesmo modelo para acessar as avaliações, o
+/// histórico e o estado do cronômetro.
 @Model
 final class Theme {
     nonisolated static let maxTitleLength = 60
@@ -46,6 +54,9 @@ final class Theme {
     /// Saldo gravado pelas versões anteriores do cronômetro.
     var timerPlannedDuration: TimeInterval?
     
+    /// Total estudado em que o cronômetro passa de regressivo para progressivo, em segundos.
+    var timerGoalDuration: TimeInterval?
+
     /// A lista de avaliações vinculadas ao tema.
     ///
     /// Excluir o tema também exclui essas avaliações.
@@ -55,10 +66,33 @@ final class Theme {
     @Relationship(deleteRule: .cascade)
     var studySessions: [StudySession] = []
     
+    var recordedStudyTime: TimeInterval {
+        studySessions.reduce(0) { $0 + $1.duration }
+    }
+
+    func elapsedTimerTime(at date: Date) -> TimeInterval {
+        let accumulated = timerAccumulatedTime ?? 0
+        guard let start = timerStartedAt else { return accumulated }
+        return accumulated + date.timeIntervalSince(start)
+    }
+
+    /// Durante a regressiva, acompanha o plano. Se uma redução alcançar o tempo já estudado,
+    /// o excedente começa em zero naquele instante. Após a virada, a meta do relógio fica fixa.
+    func updateTimerGoal(from previousMinutes: Int?, to minutes: Int, at date: Date = .now) {
+        let recommendation = TimeInterval(minutes) * 60
+        if timerGoalDuration == nil {
+            timerGoalDuration = TimeInterval(previousMinutes ?? minutes) * 60
+        }
+        guard let previousGoal = timerGoalDuration, previousGoal != recommendation else { return }
+
+        let studied = recordedStudyTime + elapsedTimerTime(at: date)
+        guard studied == 0 || studied < previousGoal else { return }
+        timerGoalDuration = max(recommendation, studied)
+    }
+
     /// Saldo da recomendação em segundos, antes de descontar o trecho ainda em andamento.
     func remainingStudyBudget(recommendedMinutes: Int) -> TimeInterval {
-        let recordedTime = studySessions.reduce(0) { $0 + $1.duration }
-        return max(0, TimeInterval(recommendedMinutes) * 60 - recordedTime)
+        max(0, TimeInterval(recommendedMinutes) * 60 - recordedStudyTime)
     }
 
     /// Uma propriedade calculada que retorna se o ``Theme`` possui ou não uma avaliação, verificando se a lista de avaliações não esta vazia
@@ -85,7 +119,11 @@ final class Theme {
 
     /// Valida o título e o nível de ajuda e devolve o título sem espaços ou quebras de linha nas pontas.
     ///
-    /// - Parameter existingTitle: Nome já salvo. Se coincidir com o título normalizado, a edição preserva um nome antigo acima de ``maxTitleLength``. Títulos novos ou renomeados seguem o limite atual.
+    /// - Parameters:
+    ///   - title: Nome digitado no formulário, antes de remover espaços nas extremidades.
+    ///   - helpLevel: Nível de ajuda selecionado, de 1 a 5.
+    ///   - existingTitle: Nome já salvo. Se coincidir com o título normalizado, a edição preserva um
+    ///     nome antigo acima de ``maxTitleLength``. Títulos novos ou renomeados seguem o limite atual.
     static func validate(title: String, helpLevel: Int, existingTitle: String? = nil) throws -> String {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {

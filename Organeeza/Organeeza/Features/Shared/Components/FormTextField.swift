@@ -8,6 +8,13 @@
 import SwiftUI
 
 /// Campo de texto com título em cima, usado nos formulários do app.
+///
+/// Na tela de boas-vindas ou na edição do perfil, ligue o campo ao texto que será validado no
+/// salvamento.
+///
+/// ```swift
+/// FormTextField(label: "Nome", placeholder: "Seu nome", text: $name)
+/// ```
 struct FormTextField: View {
     let label: String
     let placeholder: String

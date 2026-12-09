@@ -8,6 +8,9 @@ import Foundation
 import Observation
 
 /// Dados que ainda faltam para concluir o formulário.
+///
+/// O formulário apresenta a descrição localizada ao tentar salvar uma cor ou avaliação inválida. Esses
+/// casos complementam a validação de título e dificuldade feita por `Theme`.
 enum ThemeFormError: LocalizedError {
     case missingColor
     case missingExam
@@ -28,6 +31,9 @@ enum ThemeFormError: LocalizedError {
 ///
 /// A View altera os campos enquanto a pessoa digita. Ao confirmar, chama
 /// ``save()``. Para cancelar, basta fechar a tela.
+///
+/// Use `ThemeFormViewModel(repository: repository, theme: theme)` para editar o tema selecionado. Omita
+/// `theme` na criação.
 @MainActor
 @Observable
 final class ThemeFormViewModel {
@@ -184,6 +190,9 @@ final class ThemeFormViewModel {
     }
 }
 
+/// Oferece ao formulário o título da avaliação sem espaços nem quebras de linha nas extremidades.
+///
+/// A validação e o salvamento consultam `trimmedTitle` para usar a mesma versão do nome.
 private extension Exam {
     var trimmedTitle: String {
         title.trimmingCharacters(in: .whitespacesAndNewlines)

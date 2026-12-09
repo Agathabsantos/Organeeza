@@ -5,8 +5,21 @@
 
 import SwiftUI
 
-/// Card amarelo do topo do Meu Ritmo: saudação e progresso da semana.
+/// Card de perfil do Meu Ritmo. Mostra o tempo estudado em relação à meta do plano e oferece acesso à
+/// edição do perfil.
+///
+/// A tela fornece os textos já formatados, inclusive o excedente, e abre a edição no toque do lápis.
+///
+/// ```swift
+/// RhythmSummaryCard(
+///     userName: "Ana", avatar: .lightGreen, days: 3,
+///     studiedText: "2h", goalText: "de 6h", progress: 1.0 / 3
+/// ) { isShowingEditProfile = true }
+/// ```
 struct RhythmSummaryCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var timeFontSize: CGFloat = 40
+
     let userName: String
     let avatar: Avatar
     let days: Int
@@ -17,35 +30,41 @@ struct RhythmSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            // Saudação
-            HStack(spacing: 16) {
-                ProfileAvatar(avatar: avatar, size: 64)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Olá, \(userName)!")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(Color("TitleCard"))
-                    Text("confira como você está indo")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Color("SubtitleCards"))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 12) {
+                    ProfileAvatar(avatar: avatar, size: 64)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        greeting
+                    }
+                    Spacer(minLength: 0)
+                    Button(action: onEdit) {
+                        Image(systemName: "pencil")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(9)
+                            .background(Color("LightTerracota"), in: .circle)
+                    }
+                    .accessibilityLabel("Editar meu ritmo")
+                }
+                if dynamicTypeSize.isAccessibilitySize {
+                    greeting
                 }
             }
 
-            // Ritmo da semana
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("Ritmo de estudo:")
-                        .font(.system(size: 19, weight: .semibold))
-                    Text("\(days) dias")
-                        .font(.system(size: 18))
-                }
-                .foregroundStyle(Color("TitleCard"))
+                Text("**Ritmo de estudo:** \(days) dias")
+                    .font(.body)
+                    .foregroundStyle(Color("TitleCard"))
 
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(studiedText)
-                        .font(.system(size: 40, weight: .bold))
-                    Text(goalText)
-                        .font(.system(size: 22, weight: .semibold))
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        timeLabels
+                    }
+                    .fixedSize()
+                    VStack(alignment: .leading, spacing: 2) {
+                        timeLabels
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(Color("TitleCard"))
 
@@ -73,18 +92,25 @@ struct RhythmSummaryCard: View {
         }
         .background(Color("MyRhythmVCardBackground"))
         .clipShape(.rect(cornerRadius: 32))
-        // Botão de editar
-        .overlay(alignment: .topTrailing) {
-            Button(action: onEdit) {
-                Image(systemName: "pencil")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Color("LightTerracota"), in: .circle)
-            }
-            .accessibilityLabel("Editar meu ritmo")
-            .padding(18)
+    }
+
+    private var greeting: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Olá, \(userName)!")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Color("TitleCard"))
+            Text("confira como você está indo")
+                .font(.subheadline)
+                .foregroundStyle(Color("SubtitleCards"))
         }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var timeLabels: some View {
+        Text(studiedText)
+            .font(.system(size: timeFontSize, weight: .bold))
+        Text(goalText)
+            .font(.title2.weight(.semibold))
     }
 }
 

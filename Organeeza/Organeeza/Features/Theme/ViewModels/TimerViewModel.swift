@@ -8,9 +8,9 @@
 import Foundation
 import Observation
 
-/// Controla a contagem regressiva de uma sessão de estudo.
+/// Controla o tempo de uma sessão de estudo antes e depois da meta.
 ///
-/// Use ``remainingTime(at:)`` para exibir o cronômetro e ``elapsedTime(at:)``
+/// Use ``studyBalance(at:)`` para exibir o cronômetro e ``elapsedTime(at:)``
 /// para obter a duração estudada na sessão atual. Ambos os valores são expressos em segundos.
 @MainActor
 @Observable
@@ -22,7 +22,7 @@ final class TimerViewModel {
     var accumulatedTime: TimeInterval { theme.timerAccumulatedTime ?? 0 }
     var startedAt: Date? { theme.timerStartedAt }
 
-    /// Meta de tempo atribuída a esta sessão, em segundos.
+    /// Sugestão atual do plano para o tema inteiro, em segundos.
     var plannedDuration: TimeInterval
 
     init(
@@ -48,10 +48,17 @@ final class TimerViewModel {
     
     /// Retorna os segundos de estudo até o instante indicado, excluindo as pausas.
     func elapsedTime(at date: Date = .now) -> TimeInterval {
-        guard let startedAt else { return accumulatedTime }
-        
-        let currentInterval = date.timeIntervalSince(startedAt)
-        return accumulatedTime + currentInterval
+        theme.elapsedTimerTime(at: date)
+    }
+    
+    var timerGoalDuration: TimeInterval { theme.timerGoalDuration ?? plannedDuration }
+
+    /// Saldo em segundos entre a meta do relógio e o tempo estudado no tema.
+    ///
+    /// Desconta o histórico salvo e o tempo da sessão atual. Um saldo positivo indica quanto falta.
+    /// Zero marca o instante da virada, e um saldo negativo indica quanto já foi estudado além da meta.
+    func studyBalance(at date: Date = .now) -> TimeInterval {
+        timerGoalDuration - theme.recordedStudyTime - elapsedTime(at: date)
     }
     
     /// Retorna os segundos que faltam para atingir a meta.
@@ -59,7 +66,7 @@ final class TimerViewModel {
     /// Ao atingir a meta, o valor permanece em zero. Se a sessão continuar em andamento,
     /// ``elapsedTime(at:)`` inclui o tempo estudado além da meta.
     func remainingTime(at date: Date = .now) -> TimeInterval {
-        max(0, plannedDuration - elapsedTime(at: date))
+        max(0, studyBalance(at: date))
     }
     
     /// Acumula o tempo estudado até o instante indicado e pausa a contagem.
@@ -69,7 +76,7 @@ final class TimerViewModel {
         try saveTimerState(elapsedTime(at: date), nil)
     }
     
-    /// Zera o tempo estudado e deixa o cronômetro parado, pronto para recomeçar com a mesma meta.
+    /// Descarta a sessão atual e para o cronômetro. As sessões já salvas permanecem no histórico.
     func reset() throws {
         try saveTimerState(0, nil)
     }

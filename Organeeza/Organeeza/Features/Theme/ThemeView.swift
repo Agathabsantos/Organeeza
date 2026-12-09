@@ -9,6 +9,9 @@ import SwiftUI
 import SwiftData
 
 /// Tela inicial da aba Temas, com a lista de temas do usuário.
+///
+/// A raiz da aba usa `ThemeView(themeViewModel: ThemeViewModel(repository: repository))` e fornece o
+/// coordenador no ambiente. A grade observa os temas do SwiftData.
 struct ThemeView: View {
     let themeViewModel: ThemeViewModel
     @Query private var themes: [Theme]
@@ -69,14 +72,11 @@ struct ThemeView: View {
                     spacing: 16
                 ) {
                     ForEach(themes) { theme in
-                        FolderButton(title: theme.title, colorKey: theme.colorKey) {
-                            coordinator.push(.themeDetail(theme))
-                        }
-                        .contextMenu {
-                            Button("Excluir", role: .destructive) {
-                                showsDeleteError = false
-                                themeToDelete = theme
-                            }
+                        ThemeActionsMenu(theme: theme, coordinator: coordinator) {
+                            showsDeleteError = false
+                            themeToDelete = theme
+                        } label: {
+                            ThemeFolderLabel(title: theme.title, colorKey: theme.colorKey)
                         }
                     }
                 }
@@ -106,7 +106,7 @@ struct ThemeView: View {
         .toolbar(.hidden, for: .navigationBar)
         .alert(item: $themeToDelete) { theme in
             Alert(title: Text("Excluir \(theme.title)?"),
-                message: Text("As avaliações desse tema também serão excluídas."),
+                message: Text("As avaliações e as sessões de estudo deste tema também serão excluídas."),
                 primaryButton: .destructive(Text("Excluir")) {
                     do {
                         try themeViewModel.delete(theme: theme)

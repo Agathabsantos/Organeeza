@@ -21,7 +21,10 @@ import SwiftUI
 /// ```
 struct HoneycombBackground: View {
 
-    /// Um hexágono do desenho.
+    /// Descreve um hexágono do fundo decorativo de Temas.
+    ///
+    /// Na lista `cells` de `HoneycombBackground`, informe a posição horizontal como fração da largura, além
+    /// da distância da base, tamanho, cor e rotação.
     struct Cell: Identifiable {
         let id = UUID()
         /// Posição horizontal, de 0 (esquerda) a 1 (direita).

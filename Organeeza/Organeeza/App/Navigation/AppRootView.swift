@@ -8,6 +8,10 @@
 import SwiftUI
 import SwiftData
 
+/// Escolhe o fluxo inicial do app. Exibe a animação de abertura e consulta a preferência `didOnboard`
+/// para apresentar o cadastro ou as abas.
+///
+/// Use `AppRootView()` no `WindowGroup` que recebe o contêiner do SwiftData.
 struct AppRootView: View {
 
     @AppStorage("didOnboard") private var didOnboard = false

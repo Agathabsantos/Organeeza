@@ -9,7 +9,10 @@
 import SwiftUI
 import SwiftData
 
-/// Card com o toggle "Possui avaliações ou demandas" e a lista de avaliações.
+/// Parte do formulário de tema que permite cadastrar, editar e remover avaliações com nome e data.
+///
+/// Use `FormExamsCard(formViewModel: formViewModel)` dentro dos campos do tema. Compartilhe o rascunho
+/// do formulário para que as alterações sejam gravadas ao salvar.
 struct FormExamsCard: View {
     let formViewModel: ThemeFormViewModel
     @Environment(\.formStyle) private var formStyle
@@ -85,20 +88,20 @@ struct FormExamsCard: View {
                                 .labelsHidden()
                                 .tint(Color("ToggleActiveColor"))
                                 .frame(width: dateFieldWidth)
-                                .clipped()
-                                .contentShape(Rectangle())
                                 .overlay {
                                     // O toque passa pelo texto e chega ao seletor nativo.
                                     Text(row.date.formatted(Self.shortDate))
                                         .monospacedDigit()
                                         .foregroundStyle(Color("LabelColor"))
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                        .background(Color("DatePickerColor"), in: Capsule())
+                                        .background(Color("DatePickerColor"))
                                         .background(formStyle.fieldColor)
                                         .background(Color("BackgroundColorView"))
                                         .accessibilityHidden(true)
                                         .allowsHitTesting(false)
                                 }
+                                .clipShape(Capsule())
+                                .contentShape(Rectangle())
                         }
                         
                     }

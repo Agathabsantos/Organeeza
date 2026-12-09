@@ -20,7 +20,11 @@ import Foundation
 ///
 /// - Important: A prioridade determina a ordem de atenção dos temas,
 /// enquanto a dificuldade determina a quantidade de tempo recomendada.
-
+///
+/// Use
+/// `StudyCalculator().generateStudyPlan(themes: inputs, studyDayCount: 3, availableMinutesPerDay: 120)`
+/// quando já tiver os dados em `ThemePlanningInput`. Com modelos do SwiftData, a conversão é feita por
+/// `GenerateStudyPlanUseCase`.
 struct StudyCalculator {
     
     //EXEMPLO DE COMO CHAMAR TUDO DEPOIS (mary vai fazer a documentacao bonitinha depois!)
@@ -139,7 +143,7 @@ struct StudyCalculator {
 /// - Parameters:
 ///   - helpLevel: Nível de dificuldade informado pelo usuário, de 1 a 5.
 ///   - examDates: Datas das avaliações inseridas dentro do tema.
-///   - isManuallyPriorized: Indica se o usuário marcou o tema como prioritário.
+///   - isManuallyPrioritized: Indica se o usuário marcou o tema como prioritário.
 ///   - todaysDate: Data inicial utilizada como referência (dia atual).
 ///   - calendar: Calendário utilizado nos cálculos.
 ///
@@ -199,7 +203,9 @@ struct StudyCalculator {
 ///   Retorna `nil` caso o tempo disponível seja inválido ou algum nível de dificuldade não possua peso correspondente.
 ///   Retorna um array vazio caso não existam temas.
 ///
-/// - Important: A distribuição considera exclusivamente os pesos de dificuldade. A urgência e a prioridade manual influenciam a classificação dos temas, mas não a quantidade de minutos.
+/// - Important: O peso de dificuldade define a proporção de minutos de cada tema. Se dois temas
+///   tiverem o mesmo resto fracionário, o que vier primeiro em `helpLevels` recebe o minuto extra primeiro.
+///   Ao gerar o plano, essa ordem corresponde à classificação por prioridade.
     
     func distributeMinutes(totalAvailableMinutes: Int, helpLevels: [Int]) -> [Int]? {
 
@@ -272,7 +278,6 @@ struct StudyCalculator {
     ///
     /// A propriedade `totalScore` calcula a soma dos três componentes,
     /// fornecendo a pontuação final utilizada na classificação dos temas.
-    
     private struct PriorityComponents {
 
         let difficultyWeight: Double
@@ -341,7 +346,6 @@ struct StudyCalculator {
     /// É utilizada durante a geração da recomendação para manter os dados originais de cada tema associados à respectiva pontuação e data da próxima avaliação.
     ///
     /// Permite ordenar os temas sem perder a correspondência entre suas informações e os resultados calculados.
-
     private struct ScoredTheme {
 
         let input: ThemePlanningInput

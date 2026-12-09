@@ -8,6 +8,10 @@
 import Foundation
 import Observation
 
+/// Prepara o resumo do perfil, os totais de estudo e a lista de temas exibidos em Meu Ritmo.
+///
+/// Crie o modelo com os repositórios de usuário e tema e chame `try viewModel.load()`. A tela lê
+/// `visibleThemes` para respeitar o filtro e a ordenação selecionados.
 @MainActor
 @Observable
 final class MyRhythmViewModel {
@@ -23,6 +27,17 @@ final class MyRhythmViewModel {
 
     /// Ordem escolhida no filtro.
     var sortOrder = "Prioridade"
+    /// Seleciona o grupo de temas visível na lista do Meu Ritmo.
+    ///
+    /// Atribua, por exemplo, `.completed` a `completionFilter`. O modelo compara o progresso de cada tema à
+    /// recomendação do plano.
+    enum CompletionFilter: String, CaseIterable {
+        case all = "Todos"
+        case incomplete = "Não concluídos"
+        case completed = "Concluídos"
+    }
+
+    var completionFilter: CompletionFilter = .all
 
     init(userRepository: UserRepository, themeRepository: ThemeRepository, generateStudyPlanUseCase: GenerateStudyPlanUseCase = GenerateStudyPlanUseCase()) {
         self.userRepository = userRepository
@@ -34,7 +49,16 @@ final class MyRhythmViewModel {
     func load() throws {
         user = try userRepository.fetchProfile()
         themes = try themeRepository.fetchAll()
+        updateStudyPlan()
+    }
 
+    func delete(theme: Theme) throws {
+        try themeRepository.delete(theme: theme)
+        themes.removeAll { $0 === theme }
+        updateStudyPlan()
+    }
+
+    private func updateStudyPlan() {
         guard let user else {
             studyPlan = nil
             return
@@ -55,12 +79,16 @@ final class MyRhythmViewModel {
         user?.studyDayCount ?? 0
     }
 
-    /// Tempo total do período: minutos por dia × quantidade de dias.
+    /// Meta do plano atual, em minutos. Por exemplo, sete dias de quatro horas dão uma meta de 1.680 minutos.
     var totalMinutes: Int {
         (user?.availableMinutesPerDay ?? 0) * studyDayCount
     }
     
-    /// Soma o tempo de todas as sessões antes de converter para minutos completos.
+    /// Total de minutos estudados em todo o histórico dos temas cadastrados, independentemente da data de registro.
+    ///
+    /// Entradas manuais e sessões do cronômetro entram na soma quando são salvas.
+    /// A conversão para minutos ocorre após somar os segundos de todos os temas.
+    /// Por exemplo, 40 segundos em Física e 40 em Química contam como um minuto no perfil.
     var totalStudiedMinutes: Int {
         var seconds: TimeInterval = 0
 
@@ -79,6 +107,14 @@ final class MyRhythmViewModel {
     }
     
     // MARK: - Lista de temas
+    var visibleThemes: [Theme] {
+        switch completionFilter {
+        case .all: sortedThemes
+        case .incomplete: sortedThemes.filter { progress(for: $0) < 1 }
+        case .completed: sortedThemes.filter { progress(for: $0) >= 1 }
+        }
+    }
+
     /// Temas na ordem escolhida no filtro.
     var sortedThemes: [Theme] {
         switch sortOrder {
@@ -130,9 +166,10 @@ final class MyRhythmViewModel {
         return Int(totalSeconds / 60)
     }
     
-    /// Calcula a parcela do tempo de todo o período destinada ao tema, em minutos.
+    /// Consulta no plano a duração total sugerida para o tema, em minutos.
     ///
-    /// Multiplica ``totalMinutes`` pelo nível de ajuda do tema e divide pela soma dos níveis dos temas carregados. A divisão inteira descarta a fração de minuto de cada tema, de modo que a soma das sugestões pode ficar abaixo do total. Se a soma dos níveis for zero, retorna zero.
+    /// O plano divide os minutos disponíveis conforme os pesos de dificuldade e distribui os minutos
+    /// que sobram do arredondamento. A consulta retorna zero quando o tema ainda não tem recomendação.
     func suggestedMinutes(for theme: Theme) -> Int {
         studyPlan?.themes.first{$0.id == theme.id}?.recommendedMinutes ?? 0
     }

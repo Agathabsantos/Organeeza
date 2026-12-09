@@ -8,6 +8,9 @@
 import SwiftData
 import Foundation
 
+/// Identifica qual dado do perfil falhou na validação de nome, dias de estudo ou minutos disponíveis.
+///
+/// Trate esse erro ao criar ou atualizar um perfil pelo `UserRepository`.
 enum UserError: Error {
     case invalidName
     case tooLongName
@@ -15,6 +18,10 @@ enum UserError: Error {
     case invalidAvailableMinutes
 }
 
+/// Identifica uma das imagens de perfil pelos nomes usados no catálogo de assets.
+///
+/// O perfil persiste a chave em `avatarKey`. Na interface, passe o valor convertido para
+/// `ProfileAvatar(avatar: user.avatar)`.
 enum Avatar: String, CaseIterable {
     case lightTerracota
     case lightGreen
@@ -25,6 +32,9 @@ enum Avatar: String, CaseIterable {
 }
 
 /// Representa o estudante e sua disponibilidade para estudar.
+///
+/// O cadastro grava um perfil por meio de `UserRepository`. O plano usa o produto de `studyDayCount` por
+/// `availableMinutesPerDay` como orçamento de estudo em minutos.
 @Model
 final class User {
     var name: String

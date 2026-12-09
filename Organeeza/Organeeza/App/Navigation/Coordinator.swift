@@ -7,10 +7,10 @@
 
 import SwiftUI
 
-/// Centraliza a navegação de um fluxo
+/// Guarda a pilha de navegação e a sheet apresentada em um fluxo.
 ///
-/// As telas não sabem para onde vão: eles pedem ao coordinator, que empilha a tela ou abre a sheet certa
-
+/// A tela raiz mantém uma instância em `@State`. Nos cards, use `coordinator.push(.themeDetail(theme))`
+/// para abrir o detalhe ou `coordinator.present(.editTheme(theme))` para editar.
 @Observable
 final class Coordinator {
     /// Pilha de telas da "NavigationStack"
@@ -89,7 +89,9 @@ final class Coordinator {
                     try repository.saveTimerState(
                         for: theme, accumulatedTime: accumulatedTime, startedAt: startedAt
                     )
-                    StudyTimerLiveActivity.sync(theme: theme, recommendedMinutes: recommendedMinutes)
+                    if startedAt == nil && accumulatedTime == 0 {
+                        StudyTimerLiveActivity.end(themeID: theme.id)
+                    }
                 },
                 saveStudySession: { duration, source in
                     try repository.addStudySession(to: theme, duration: duration, source: source)

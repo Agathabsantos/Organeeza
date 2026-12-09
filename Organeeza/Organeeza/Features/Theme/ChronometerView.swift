@@ -9,6 +9,13 @@ import SwiftUI
 ///
 /// Mostra um anel de progresso com o tempo da sessão e os botões
 /// para iniciar, pausar, reiniciar, salvar ou inserir tempo manualmente.
+///
+/// O detalhe fornece a cor, a mesma view model da sessão e a ação que grava a duração em segundos com
+/// sua origem.
+///
+/// ```swift
+/// ChronometerView(color: theme.colorKey, timerViewModel: timerViewModel, saveStudySession: saveStudySession)
+/// ```
 struct ChronometerView: View {
     /// Nome da cor do tema nos Assets (usada no anel).
     let color: String
@@ -51,10 +58,17 @@ struct ChronometerView: View {
     var body: some View {
         VStack(spacing: 40) {
             // Anel com o tempo no meio
-            TimelineView(.animation(minimumInterval: 1, paused: !timerViewModel.isRunning)) { _ in
-                let remaining = timerViewModel.remainingTime()
+            TimelineView(.animation(minimumInterval: 1, paused: !timerViewModel.isRunning)) { context in
+                let balance = timerViewModel.studyBalance(at: context.date)
                 let goal = timerViewModel.plannedDuration
-                let progress = goal > 0 ? max(0, 1 - remaining / goal) : 0
+                let goalText = StudyTimeFormatter.format(Int(goal / 60))
+
+                let displaySeconds = balance.rounded(.up)
+                let isOvertime = displaySeconds < 0
+                let clockText = (isOvertime ? "+" : "") + timeText(abs(displaySeconds))
+                let timerGoal = timerViewModel.timerGoalDuration
+                let progress = timerGoal > 0 ? min(1, max(0, 1 - balance / timerGoal)) : (isOvertime ? 1 : 0)
+                let goalLabel = isOvertime ? "além das \(goalText)" : "de \(goalText)"
                 
                 ZStack {
                     Circle()
@@ -67,13 +81,13 @@ struct ChronometerView: View {
                         .animation(.linear, value: progress)
                     
                     VStack(spacing: 8) {
-                        Text(timeText(remaining))
+                        Text(clockText)
                             .font(.system(size: 52, weight: .light))
                             .monospacedDigit()
                             .foregroundStyle(Color("LabelColor"))
 
                         // Tempo total planejado para a sessão (ex.: "de 4h30min")
-                        Text("de \(StudyTimeFormatter.format(Int(goal / 60)))")
+                        Text(timerGoal == goal ? goalLabel : "Sugestão atual: \(goalText)")
                             .font(.system(size: 20))
                             .foregroundStyle(Color("ViewSubtitleColor"))
                     }

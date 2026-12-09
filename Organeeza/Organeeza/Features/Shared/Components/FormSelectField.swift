@@ -7,7 +7,16 @@
 
 import SwiftUI
 
-/// Campo com título que, ao ser tocado, abre uma sheet
+/// Campo de formulário que exibe um valor ou um texto de orientação e delega o toque à tela.
+///
+/// Use quando a seleção for feita em outra apresentação. A tela controla a abertura e fornece o texto
+/// selecionado.
+///
+/// ```swift
+/// FormSelectField(label: "Tempo disponível", placeholder: "Selecione o tempo", value: timeText) {
+///     isShowingTimeSheet = true
+/// }
+/// ```
 struct FormSelectField: View {
     let label: String
     let placeholder: String

@@ -8,6 +8,9 @@
 import SwiftUI
 
 /// Card de dicas com navegação entre "Anterior" e "Próxima dica".
+///
+/// Apresente `TipsPopover(tips: ScreenTip.themeTips)` no popover de ajuda da aba Temas. A lista precisa
+/// conter pelo menos uma dica, pois o componente lê o primeiro item na abertura.
 struct TipsPopover: View {
     let tips: [ScreenTip]
     @State private var index = 0

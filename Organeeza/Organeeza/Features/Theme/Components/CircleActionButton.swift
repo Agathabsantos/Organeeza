@@ -5,7 +5,11 @@
 
 import SwiftUI
 
-/// Botão redondo com ícone e legenda embaixo (ex.: Reiniciar, Pausar).
+/// Botão circular de ação do cronômetro, com símbolo e legenda.
+///
+/// Use
+/// `CircleActionButton(title: "Reiniciar", systemImage: "arrow.counterclockwise") { isShowingResetAlert = true }`
+/// para pedir confirmação antes do reinício.
 struct CircleActionButton: View {
     let title: String
     let systemImage: String

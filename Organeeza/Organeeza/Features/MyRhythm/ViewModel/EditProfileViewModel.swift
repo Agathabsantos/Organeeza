@@ -8,11 +8,19 @@
 import Foundation
 import Observation
 
-/// Erros da edição de perfil.
+/// Indica que o perfil a editar não foi encontrado.
+///
+/// A confirmação em `EditProfileViewModel.save()` pode lançar `userNotFound` quando nenhum perfil foi
+/// carregado.
 enum EditProfileError: Error {
     case userNotFound
 }
 
+/// Carrega o perfil em campos editáveis e converte as horas e os minutos do formulário para a unidade
+/// gravada no banco.
+///
+/// Crie `EditProfileViewModel(repository: repository)` ao abrir a edição. A sheet altera o rascunho e
+/// chama `try viewModel.save()` ao confirmar.
 @MainActor
 @Observable
 final class EditProfileViewModel {

@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// Reúne os pesos de dificuldade e os bônus de urgência e prioridade manual usados na pontuação.
+///
+/// A calculadora consulta uma instância de `DistributionRules()`. Ao ajustar uma regra, verifique o
+/// efeito na classificação e na distribuição de minutos, que usa os pesos de dificuldade.
 struct DistributionRules {
     
     private let manualPriorityRate = 0.25

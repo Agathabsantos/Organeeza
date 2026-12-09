@@ -5,7 +5,10 @@
 
 import SwiftUI
 
-/// Botão secundário do app: fundo claro, borda e texto terracota.
+/// Botão para ações secundárias da tela do cronômetro.
+///
+/// Use `SecondaryButton(title: "Salvar sessão", action: finishSession)`. A tela fornece a ação de
+/// persistência ou de apresentação.
 struct SecondaryButton: View {
     let title: String
     let action: () -> Void
