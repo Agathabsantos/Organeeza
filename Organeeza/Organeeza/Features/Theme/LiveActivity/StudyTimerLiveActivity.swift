@@ -9,6 +9,12 @@ import ActivityKit
 import Foundation
 import UIKit
 
+/// Gerencia pelo ActivityKit a atividade do cronômetro de cada tema na tela bloqueada e na Dynamic
+/// Island.
+///
+/// Ao reagir a mudanças do cronômetro, `AppTabView` obtém o estado com `state(for:recommendedMinutes:)`
+/// e o envia a `sync(themeID:state:canStart:)`. Para encerrar a atividade de um tema, use
+/// `end(themeID:)`.
 @MainActor
 enum StudyTimerLiveActivity {
     private typealias TimerActivity = Activity<StudyTimerAttributes>

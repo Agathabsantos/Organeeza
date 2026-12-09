@@ -8,6 +8,9 @@
 import Foundation
 
 /// Formatação dos tempos em minutos para apresentação na interface.
+///
+/// Use nos textos de duração do resumo e do cronômetro. Por exemplo, `StudyTimeFormatter.format(90)`
+/// devolve `"1h30min"`.
 enum StudyTimeFormatter {
 
     /// Converte minutos em horas e minutos, quando necessário.

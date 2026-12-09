@@ -7,6 +7,10 @@
 
 import Foundation
 
+/// Transforma os modelos de usuário e temas nas entradas da calculadora e devolve o plano em minutos.
+///
+/// Use `GenerateStudyPlanUseCase().execute(user: user, themes: themes)` para obter a mesma recomendação
+/// usada pelas abas e pelo cronômetro.
 struct GenerateStudyPlanUseCase {
 
     private let calculator: StudyCalculator
