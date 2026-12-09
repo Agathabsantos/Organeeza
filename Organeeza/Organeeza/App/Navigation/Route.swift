@@ -7,13 +7,19 @@
 
 import Foundation
 
-/// Telas que entram  na pilha de navegação (push)
+/// Identifica um destino da pilha de navegação.
+///
+/// Ao selecionar uma pasta, envie `.themeDetail(theme)` para `coordinator.push(_:)`. A aba usa o tema
+/// associado para construir o detalhe.
 enum Route: Hashable {
     /// Detalhe de um tema, com abas e Cronometro
     case themeDetail(Theme)
 }
 
-/// Telas apresentadas como sheet
+/// Identifica a apresentação modal solicitada ao coordenador.
+///
+/// Use `coordinator.present(.newTheme)` para cadastrar ou `coordinator.present(.editTheme(theme))` para
+/// editar. A raiz observa a propriedade `sheet` para apresentar o formulário.
 enum Sheet: Identifiable {
     /// Tempo disponível
     case availableTime

@@ -8,7 +8,10 @@
 import SwiftUI
 import SwiftData
 
-/// Raiz da aba Temas: conecta a NavigationStack ao Coordinator
+/// Raiz da aba Temas. Conecta a grade de pastas às telas de detalhe e aos formulários modais.
+///
+/// Em `AppTabView`, use `ThemeCoordinatorView(recommendedMinutes: minutes)`, passando os minutos
+/// sugeridos por identificador de tema.
 struct ThemeCoordinatorView: View {
     @State private var coordinator = Coordinator()
     @Environment(\.modelContext) private var modelContext

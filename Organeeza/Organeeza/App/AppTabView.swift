@@ -8,6 +8,11 @@
 import SwiftUI
 import SwiftData
 
+/// Reúne as abas Temas e Meu Ritmo e mantém as recomendações e as atividades do cronômetro sincronizadas
+/// com os dados do SwiftData.
+///
+/// A raiz apresenta `AppTabView()` depois do cadastro. O contêiner de modelos deve estar disponível no
+/// ambiente das duas abas.
 struct AppTabView: View {
     @Environment(\.modelContext) private var modelContext
     
