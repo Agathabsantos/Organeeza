@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// Botão de ação principal usado no cadastro e no cronômetro.
+///
+/// Forneça o título e a ação que a tela deve executar, como em
+/// `PrimaryButton(title: "Começar", action: start)`.
 struct PrimaryButton: View {
     let title: String
     let action: () -> Void

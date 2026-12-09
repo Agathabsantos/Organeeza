@@ -8,6 +8,13 @@ import SwiftUI
 /// Campo de tempo que, ao ser tocado, estica e mostra as roletas de horas e minutos.
 ///
 /// Enquanto o usuário gira as roletas, o texto do campo mostra o valor escolhido.
+///
+/// No cadastro ou na edição do perfil, passe os dois valores editáveis. Cada roleta escreve diretamente
+/// no estado da tela.
+///
+/// ```swift
+/// FormTimePicker(label: "Tempo por dia", placeholder: "Selecione o tempo", hours: $hours, minutes: $minutes)
+/// ```
 struct FormTimePicker: View {
     let label: String
     let placeholder: String

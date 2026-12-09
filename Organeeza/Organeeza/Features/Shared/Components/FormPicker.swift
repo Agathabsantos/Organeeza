@@ -8,6 +8,13 @@
 import SwiftUI
 
 /// Campo de seleção com título em cima, usado nos formulários do app.
+///
+/// Use em formulários com opções fixas. O estado da tela guarda o texto selecionado, que deve
+/// corresponder a uma das opções.
+///
+/// ```swift
+/// FormPicker(label: "Agenda", options: ["Semanalmente", "Por dias"], selection: $schedule)
+/// ```
 struct FormPicker: View {
     let label: String
     let options: [String]
