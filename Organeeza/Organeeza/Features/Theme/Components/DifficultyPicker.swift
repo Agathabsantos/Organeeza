@@ -8,6 +8,9 @@
 import SwiftUI
 
 /// Lista para escolher a dificuldade de um tema (1 = mais fácil, 5 = mais difícil).
+///
+/// Em `ThemeFormFields`, passe um binding para o nível de ajuda, do tipo `Int?`. Por exemplo, use
+/// `DifficultyPicker(selection: $selectedLevel)` com um estado opcional da tela.
 struct DifficultyPicker: View {
     @Binding var selection: Int?
     @Environment(\.formStyle) private var formStyle
