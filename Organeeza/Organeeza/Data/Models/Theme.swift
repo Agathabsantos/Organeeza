@@ -46,6 +46,9 @@ final class Theme {
     /// Saldo gravado pelas versões anteriores do cronômetro.
     var timerPlannedDuration: TimeInterval?
     
+    /// Total estudado em que o cronômetro passa de regressivo para progressivo, em segundos.
+    var timerGoalDuration: TimeInterval?
+
     /// A lista de avaliações vinculadas ao tema.
     ///
     /// Excluir o tema também exclui essas avaliações.
@@ -57,6 +60,26 @@ final class Theme {
     
     var recordedStudyTime: TimeInterval {
         studySessions.reduce(0) { $0 + $1.duration }
+    }
+
+    func elapsedTimerTime(at date: Date) -> TimeInterval {
+        let accumulated = timerAccumulatedTime ?? 0
+        guard let start = timerStartedAt else { return accumulated }
+        return accumulated + date.timeIntervalSince(start)
+    }
+
+    /// Durante a regressiva, acompanha o plano. Se uma redução alcançar o tempo já estudado,
+    /// o excedente começa em zero naquele instante. Após a virada, a meta do relógio fica fixa.
+    func updateTimerGoal(from previousMinutes: Int?, to minutes: Int, at date: Date = .now) {
+        let recommendation = TimeInterval(minutes) * 60
+        if timerGoalDuration == nil {
+            timerGoalDuration = TimeInterval(previousMinutes ?? minutes) * 60
+        }
+        guard let previousGoal = timerGoalDuration, previousGoal != recommendation else { return }
+
+        let studied = recordedStudyTime + elapsedTimerTime(at: date)
+        guard studied == 0 || studied < previousGoal else { return }
+        timerGoalDuration = max(recommendation, studied)
     }
 
     /// Saldo da recomendação em segundos, antes de descontar o trecho ainda em andamento.

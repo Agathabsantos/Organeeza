@@ -25,7 +25,7 @@ struct TimePickerSheet: View {
             // Roletas de horas e minutos
             HStack {
                 Picker("Horas", selection: $hours) {
-                    ForEach(0..<41) { hour in
+                    ForEach(0..<24) { hour in
                         Text("\(hour)h")
                             .foregroundStyle(Color("LabelColor"))
                             .frame(maxWidth: .infinity)

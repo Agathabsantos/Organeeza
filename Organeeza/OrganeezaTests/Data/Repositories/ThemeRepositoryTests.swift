@@ -58,6 +58,18 @@ struct ThemeRepositoryTests {
         #expect(savedCalculus.studySessions.first?.duration == 480)
     }
     
+    @Test func limitsManualTimePerEntry() throws {
+        let theme = themeWithoutExam
+        try repository.add(theme)
+        try repository.addStudySession(to: theme, duration: 60)
+        try repository.addStudySession(to: theme, duration: (23 * 60 + 59) * 60)
+        #expect(throws: ThemeRepositoryError.invalidStudyDuration) {
+            try repository.addStudySession(to: theme, duration: 24 * 3600)
+        }
+        try repository.addStudySession(to: theme, duration: 40 * 3600, source: .timer)
+        #expect(theme.studySessions.count == 3)
+    }
+
     @Test func manualTimeReducesTheTimerBalanceAcrossReopens() throws {
         let physics = themeWithExam
         let recommendation = 14 * 60 + 40
@@ -78,6 +90,20 @@ struct ThemeRepositoryTests {
         try repository.addStudySession(to: physics, duration: 13 * 3600)
         #expect(physics.remainingStudyBudget(recommendedMinutes: recommendation) == 0)
         #expect(physics.studySessions.count == 4)
+    }
+
+    @Test func savedSessionKeepsOvertimeAcrossReopens() throws {
+        let physics = themeWithoutExam
+        try repository.add(physics)
+        try repository.saveTimerState(for: physics, accumulatedTime: 5 * 3600, startedAt: nil)
+        physics.updateTimerGoal(from: 120, to: 60)
+        try repository.addStudySession(to: physics, duration: 5 * 3600, source: .timer)
+
+        let reader = ModelContext(container)
+        let saved = try #require(reader.fetch(FetchDescriptor<Theme>()).first)
+        let timer = TimerViewModel(theme: saved, plannedDuration: 3600) { _, _ in }
+        #expect(timer.studyBalance() == -3 * 3600)
+        #expect(timer.elapsedTime() == 0)
     }
 
     @Test func addPersistentThemeWithExam() throws {

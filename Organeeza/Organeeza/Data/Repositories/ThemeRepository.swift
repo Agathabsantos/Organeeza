@@ -54,6 +54,10 @@ struct ThemeRepository {
             throw ThemeRepositoryError.invalidStudyDuration
         }
 
+        if source == .manual, !(60...TimeInterval(23 * 3600 + 59 * 60)).contains(duration) {
+            throw ThemeRepositoryError.invalidStudyDuration
+        }
+
         try context.transaction {
             let session = StudySession(duration: duration)
             context.insert(session)
@@ -71,6 +75,10 @@ struct ThemeRepository {
         try context.transaction {
             theme.timerAccumulatedTime = accumulatedTime
             theme.timerStartedAt = startedAt
+            if startedAt == nil, accumulatedTime == 0, let goal = theme.timerGoalDuration,
+               theme.recordedStudyTime < goal || theme.recordedStudyTime == 0 {
+                theme.timerGoalDuration = nil
+            }
         }
     }
     

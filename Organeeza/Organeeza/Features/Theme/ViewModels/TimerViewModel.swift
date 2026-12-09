@@ -48,14 +48,13 @@ final class TimerViewModel {
     
     /// Retorna os segundos de estudo até o instante indicado, excluindo as pausas.
     func elapsedTime(at date: Date = .now) -> TimeInterval {
-        guard let startedAt else { return accumulatedTime }
-        
-        let currentInterval = date.timeIntervalSince(startedAt)
-        return accumulatedTime + currentInterval
+        theme.elapsedTimerTime(at: date)
     }
     
+    var timerGoalDuration: TimeInterval { theme.timerGoalDuration ?? plannedDuration }
+
     func studyBalance(at date: Date = .now) -> TimeInterval {
-        plannedDuration - theme.recordedStudyTime - elapsedTime(at: date)
+        timerGoalDuration - theme.recordedStudyTime - elapsedTime(at: date)
     }
     
     /// Retorna os segundos que faltam para atingir a meta.

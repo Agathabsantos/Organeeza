@@ -59,7 +59,9 @@ struct ChronometerView: View {
                 let displaySeconds = balance.rounded(.up)
                 let isOvertime = displaySeconds < 0
                 let clockText = (isOvertime ? "+" : "") + timeText(abs(displaySeconds))
-                let progress = goal > 0 ? min(1, max(0, 1 - balance / goal)) : 0
+                let timerGoal = timerViewModel.timerGoalDuration
+                let progress = timerGoal > 0 ? min(1, max(0, 1 - balance / timerGoal)) : (isOvertime ? 1 : 0)
+                let goalLabel = isOvertime ? "além das \(goalText)" : "de \(goalText)"
                 
                 ZStack {
                     Circle()
@@ -78,7 +80,7 @@ struct ChronometerView: View {
                             .foregroundStyle(Color("LabelColor"))
 
                         // Tempo total planejado para a sessão (ex.: "de 4h30min")
-                        Text(isOvertime ? "além das \(goalText)" : "de \(goalText)")
+                        Text(timerGoal == goal ? goalLabel : "Sugestão atual: \(goalText)")
                             .font(.system(size: 20))
                             .foregroundStyle(Color("ViewSubtitleColor"))
                     }

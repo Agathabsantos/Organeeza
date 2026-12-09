@@ -40,6 +40,13 @@ struct AppTabView: View {
             }
         }
         .tint(Color("ButtonColor"))
+        .onChange(of: minutes, initial: true) { previous, recommendations in
+            for theme in themes {
+                if let minutes = recommendations[theme.id] {
+                    theme.updateTimerGoal(from: previous[theme.id], to: minutes)
+                }
+            }
+        }
         .onChange(of: timers, initial: true) { previous, current in
             let initialSync = previous == current
             for (id, state) in current where initialSync || previous[id] != state {

@@ -15,12 +15,13 @@ enum StudyTimerLiveActivity {
     private static var requestedActivities: [UUID: TimerActivity] = [:]
     private static var lastChange: Task<Void, Never>?
 
-    /// A data da meta permanece ancorada ao início do trecho, inclusive se a redistribuição a mover para o passado.
+    /// Usa a mesma meta do cronômetro do tema para manter o excedente após uma redistribuição.
     static func state(for theme: Theme, recommendedMinutes: Int) -> StudyTimerAttributes.ContentState? {
         let accumulated = theme.timerAccumulatedTime ?? 0
         guard theme.timerStartedAt != nil || accumulated > 0 else { return nil }
 
-        let balance = TimeInterval(recommendedMinutes) * 60 - theme.recordedStudyTime - accumulated
+        let goal = theme.timerGoalDuration ?? TimeInterval(recommendedMinutes) * 60
+        let balance = goal - theme.recordedStudyTime - accumulated
         let phase: StudyTimerAttributes.Phase
         if let start = theme.timerStartedAt {
             phase = .running(startedAt: start, endsAt: start.addingTimeInterval(balance))
