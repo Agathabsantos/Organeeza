@@ -8,6 +8,10 @@
 import SwiftUI
 import SwiftData
 
+/// Ponto de entrada do app iOS. Abre o banco de dados e fornece o mesmo contêiner às telas.
+///
+/// O SwiftUI inicia este tipo por meio de `@main`. Ao reativar o app, ele também solicita a limpeza das
+/// Live Activities de sessões que já terminaram.
 @main
 struct OrganeezaApp: App {
     let container: ModelContainer

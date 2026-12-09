@@ -12,6 +12,9 @@ import Foundation
 ///
 /// Um ``Theme`` pode reunir várias avaliações, como a P1 e a P2
 /// de Matemática Discreta.
+///
+/// No formulário, crie `Exam(title: "P1", date: examDate)` e associe a avaliação ao tema. O planejamento
+/// consulta essas datas para determinar a urgência.
 @Model
 final class Exam {
     var title: String
