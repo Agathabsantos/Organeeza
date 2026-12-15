@@ -20,6 +20,7 @@ struct FormTimePicker: View {
     let placeholder: String
     @Binding var hours: Int
     @Binding var minutes: Int
+    var wheelHeight: CGFloat = 72
     @Environment(\.formStyle) private var formStyle
 
     /// O campo está aberto (mostrando as roletas)?
@@ -91,9 +92,7 @@ struct FormTimePicker: View {
                         }
                     }
                     .pickerStyle(.wheel)
-                    // Altura da roleta: o espaço acima do valor escolhido
-                    // é (altura - 34) / 2. Com 72, sobram só uns 19 pontos.
-                    .frame(height: 72)
+                    .frame(height: wheelHeight)
                     .clipped()
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }

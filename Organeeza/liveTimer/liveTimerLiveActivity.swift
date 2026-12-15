@@ -53,7 +53,6 @@ struct liveTimerLiveActivity: Widget {
                 VStack(alignment: .leading, spacing: 5) {
                     Label("Organeeza", systemImage: "timer")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
 
                     Text(context.state.themeTitle)
                         .font(.headline)
@@ -64,7 +63,6 @@ struct liveTimerLiveActivity: Widget {
                 VStack(alignment: .trailing, spacing: 5) {
                     Text("Cronômetro")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
 
                     TimerReadout(phase: context.state.phase, isStale: context.isStale)
                         .font(.title2.weight(.semibold))
@@ -74,6 +72,7 @@ struct liveTimerLiveActivity: Widget {
                 }
                 .frame(width: 115, alignment: .trailing)
             }
+            .foregroundStyle(.white)
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
             .activityBackgroundTint(context.state.colorKey.map { Color($0) })

@@ -14,6 +14,7 @@ import SwiftData
 /// lápis do resumo. O formulário salva ao confirmar.
 struct EditProfileSheet: View {
     @State var viewModel: EditProfileViewModel
+    @FocusState private var isDaysFocused: Bool
     
     @Environment(\.dismiss) private var dismiss
 
@@ -48,6 +49,10 @@ struct EditProfileSheet: View {
                         placeholder: "Usuário",
                         text: $viewModel.name
                     )
+                    .submitLabel(.next)
+                    .onSubmit {
+                        isDaysFocused = true
+                    }
 
                     // Meu ritmo
                     VStack(alignment: .leading, spacing: 16) {
@@ -62,6 +67,7 @@ struct EditProfileSheet: View {
                             text: $viewModel.days
                         )
                         .keyboardType(.numberPad)
+                        .focused($isDaysFocused)
                         .onChange(of: viewModel.days) { _, newValue in
                             let onlyNumbers = String(newValue.filter(\.isNumber).prefix(3))
                             if onlyNumbers != newValue {
@@ -73,7 +79,8 @@ struct EditProfileSheet: View {
                             label: "Qual seu tempo disponível por dia?",
                             placeholder: "Selecione o tempo",
                             hours: $viewModel.hours,
-                            minutes: $viewModel.minutes
+                            minutes: $viewModel.minutes,
+                            wheelHeight: 180
                         )
                     }
                     .animation(.default, value: schedule)
@@ -82,7 +89,16 @@ struct EditProfileSheet: View {
                 .padding(.vertical, 16)
                 .environment(\.formStyle, .sheet)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.always, axes: .vertical)
             .background(Color("BackgroundColorSheet"))
+            .safeAreaBar(edge: .bottom, alignment: .trailing) {
+                if isDaysFocused {
+                    KeyboardDoneButton {
+                        isDaysFocused = false
+                    }
+                }
+            }
             .navigationTitle("Editar meu Ritmo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
