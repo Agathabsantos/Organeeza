@@ -15,6 +15,7 @@ import SwiftData
 /// `WelcomeView(onBoardingViewModel: model) { didOnboard = true }`.
 struct WelcomeView: View {
     @State var onBoardingViewModel: OnboardingViewModel
+    @FocusState private var isDaysFocused: Bool
     
     /// O que fazer quando o usuário toca em "Começar".
     var onFinish: () -> Void = {}
@@ -73,6 +74,10 @@ struct WelcomeView: View {
                             placeholder: "Insira como quer ser chamado(a)",
                             text: $onBoardingViewModel.name
                         )
+                        .submitLabel(.next)
+                        .onSubmit {
+                            isDaysFocused = true
+                        }
 
                         FormTextField(
                             label: "Quer definir seus estudos em quantos dias?",
@@ -80,6 +85,7 @@ struct WelcomeView: View {
                             text: $onBoardingViewModel.days
                         )
                         .keyboardType(.numberPad)
+                        .focused($isDaysFocused)
                         // Aceita só números (até 3 dígitos), mesmo se a pessoa colar um texto
                         .onChange(of: onBoardingViewModel.days) { _, newValue in
                             let onlyNumbers = String(newValue.filter(\.isNumber).prefix(3))
@@ -92,7 +98,8 @@ struct WelcomeView: View {
                             label: "Qual seu tempo disponível por dia?",
                             placeholder: "Selecione o tempo",
                             hours: $onBoardingViewModel.hours,
-                            minutes: $onBoardingViewModel.minutes
+                            minutes: $onBoardingViewModel.minutes,
+                            wheelHeight: 180
                         )
                     }
                     .padding(.top, 32)
@@ -128,6 +135,13 @@ struct WelcomeView: View {
                 .ignoresSafeArea()
         }
         .background(Color("BackgroundColorView"))
+        .safeAreaBar(edge: .bottom, alignment: .trailing) {
+            if isDaysFocused {
+                KeyboardDoneButton {
+                    isDaysFocused = false
+                }
+            }
+        }
         .alert("Não foi possível salvar seu cadastro", isPresented: $showsSaveError) {
             Button("OK", role: .cancel) {}
         } message: {
